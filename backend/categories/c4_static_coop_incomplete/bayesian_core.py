@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
-from itertools import product, combinations
+from itertools import combinations, product
 from typing import Any
 
 import numpy as np
 
 from backend.core.types import GameCategory, Complexity, PlayerId, TypeId
-from backend.core.solver import AlgorithmMeta, SolverResult
+from backend.core.solver import AlgorithmMeta, SolverResult, build_ranked_strategies, MIN_STRATEGIES
 from backend.core.registry import AlgorithmRegistry
 from backend.core.lp_utils import solve_lp
 
@@ -119,6 +119,191 @@ def _solve_core_lp(
         return True, None  # is_core_empty=True
 
 
+def _solve_core_lp_maximize_player(
+    players: list[PlayerId],
+    expected_coalition_values: dict[str, float],
+    target_player: PlayerId,
+) -> dict[PlayerId, float] | None:
+    """在核约束内最大化某个玩家的分配."""
+    n = len(players)
+    player_idx = {pid: i for i, pid in enumerate(players)}
+
+    grand_key = _coalition_key(players)
+    v_grand = expected_coalition_values.get(grand_key, 0.0)
+
+    A_ub_rows: list[list[float]] = []
+    b_ub_vals: list[float] = []
+
+    for size in range(1, n):
+        for subset in combinations(players, size):
+            ck = _coalition_key(list(subset))
+            v_s = expected_coalition_values.get(ck, 0.0)
+            row = [0.0] * n
+            for pid in subset:
+                row[player_idx[pid]] = -1.0
+            A_ub_rows.append(row)
+            b_ub_vals.append(-v_s)
+
+    A_eq = np.array([[1.0] * n])
+    b_eq = np.array([v_grand])
+
+    A_ub = np.array(A_ub_rows) if A_ub_rows else None
+    b_ub = np.array(b_ub_vals) if b_ub_vals else None
+
+    # 最大化 target_player 的分配 → linprog 最小化 -x_target
+    c = np.zeros(n)
+    c[player_idx[target_player]] = -1.0
+    bounds = [(None, None)] * n
+
+    result = solve_lp(c=c, A_ub=A_ub, b_ub=b_ub, A_eq=A_eq, b_eq=b_eq, bounds=bounds)
+    if result.success:
+        return {pid: float(result.solution[i]) for i, pid in enumerate(players)}
+    return None
+
+
+def _solve_relaxed_core(
+    players: list[PlayerId],
+    expected_coalition_values: dict[str, float],
+) -> list[tuple[str, dict[PlayerId, float]]]:
+    """核为空时, 用松弛方法寻找最接近核的分配 (最小化最大违反量 epsilon)."""
+    n = len(players)
+    player_idx = {pid: i for i, pid in enumerate(players)}
+
+    grand_key = _coalition_key(players)
+    v_grand = expected_coalition_values.get(grand_key, 0.0)
+
+    # 变量: x_1..x_n, epsilon
+    n_vars = n + 1
+    eps_idx = n
+
+    # 目标: 最小化 epsilon
+    c = np.zeros(n_vars)
+    c[eps_idx] = 1.0
+
+    A_ub_rows: list[list[float]] = []
+    b_ub_vals: list[float] = []
+
+    for size in range(1, n):
+        for subset in combinations(players, size):
+            ck = _coalition_key(list(subset))
+            v_s = expected_coalition_values.get(ck, 0.0)
+            row = [0.0] * n_vars
+            for pid in subset:
+                row[player_idx[pid]] = -1.0
+            row[eps_idx] = -1.0  # -sum(x_i) - epsilon <= -v(S)
+            A_ub_rows.append(row)
+            b_ub_vals.append(-v_s)
+
+    A_eq = np.array([[1.0] * n + [0.0]])
+    b_eq = np.array([v_grand])
+
+    A_ub = np.array(A_ub_rows) if A_ub_rows else None
+    b_ub = np.array(b_ub_vals) if b_ub_vals else None
+    bounds = [(None, None)] * n + [(0.0, None)]
+
+    result = solve_lp(c=c, A_ub=A_ub, b_ub=b_ub, A_eq=A_eq, b_eq=b_eq, bounds=bounds)
+    if not result.success:
+        return []
+
+    base_alloc = {pid: float(result.solution[i]) for i, pid in enumerate(players)}
+    alternatives: list[tuple[str, dict[PlayerId, float]]] = [
+        ("最小偏离分配", base_alloc),
+    ]
+
+    # 在 epsilon-核约束内, 尝试最大化各玩家分配
+    epsilon = float(result.solution[eps_idx])
+    for target in players:
+        c2 = np.zeros(n_vars)
+        c2[player_idx[target]] = -1.0  # maximize target
+        c2[eps_idx] = 0.0
+
+        # 固定 epsilon = 求解到的最优值
+        A_eq2 = np.array([
+            [1.0] * n + [0.0],
+            [0.0] * n + [1.0],
+        ])
+        b_eq2 = np.array([v_grand, epsilon])
+
+        r2 = solve_lp(c=c2, A_ub=A_ub, b_ub=b_ub, A_eq=A_eq2, b_eq=b_eq2, bounds=bounds)
+        if r2.success:
+            alloc = {pid: float(r2.solution[i]) for i, pid in enumerate(players)}
+            alternatives.append((f"最大化 {target}", alloc))
+
+    return alternatives
+
+
+def _build_core_ranked(
+    players: list[PlayerId],
+    is_empty: bool,
+    allocation: dict[PlayerId, float] | None,
+    expected_cv: dict[str, float],
+) -> dict[str, Any]:
+    """构建核的多策略排序."""
+    strategies: list[dict[str, Any]] = []
+    payoffs_list: list[dict[str, float]] = []
+
+    if not is_empty and allocation is not None:
+        # 策略 1: 基础核分配 (可行性LP的解)
+        strategies.append({
+            "name": "核心分配",
+            "name_en": "Core Allocation (Feasibility)",
+            "description": "核LP可行性求解得到的稳定分配",
+        })
+        payoffs_list.append(dict(allocation))
+
+        # 策略 2..n+1: 最大化各玩家分配 (在核内)
+        for target in players:
+            alt = _solve_core_lp_maximize_player(players, expected_cv, target)
+            if alt is not None:
+                strategies.append({
+                    "name": f"最大化 {target}",
+                    "name_en": f"Maximize {target}",
+                    "description": f"在核约束内最大化玩家 {target} 的分配",
+                })
+                payoffs_list.append(alt)
+
+        # 补充均分策略 (如果不足 MIN_STRATEGIES)
+        if len(strategies) < MIN_STRATEGIES:
+            grand_key = _coalition_key(players)
+            v_grand = expected_cv.get(grand_key, 0.0)
+            n = len(players)
+            equal_alloc = {pid: v_grand / n for pid in players} if n > 0 else {}
+            strategies.append({
+                "name": "均分大联盟值",
+                "name_en": "Equal Split",
+                "description": "将大联盟期望价值均分",
+            })
+            payoffs_list.append(equal_alloc)
+    else:
+        # 核为空: 使用松弛核分配
+        alternatives = _solve_relaxed_core(players, expected_cv)
+        for label, alloc in alternatives:
+            strategies.append({
+                "name": label,
+                "name_en": label,
+                "description": f"核为空时的近似分配: {label}",
+            })
+            payoffs_list.append(alloc)
+
+        # 补充均分 (如果不足 MIN_STRATEGIES)
+        if len(strategies) < MIN_STRATEGIES:
+            grand_key = _coalition_key(players)
+            v_grand = expected_cv.get(grand_key, 0.0)
+            n = len(players)
+            equal_alloc = {pid: v_grand / n for pid in players} if n > 0 else {}
+            strategies.append({
+                "name": "均分大联盟值",
+                "name_en": "Equal Split",
+                "description": "将大联盟期望价值均分",
+            })
+            payoffs_list.append(equal_alloc)
+
+    if not strategies:
+        return {"ranked_strategies": [], "normalization_range": {}}
+
+    return build_ranked_strategies(strategies, payoffs_list)
+
+
 @AlgorithmRegistry.register
 class BayesianCoreSolver:
     """贝叶斯核求解器.
@@ -219,6 +404,9 @@ class BayesianCoreSolver:
             # 2. 求解核LP
             is_empty, allocation = _solve_core_lp(players, expected_cv)
 
+            # ── 构建多策略排序 ──
+            ranked = _build_core_ranked(players, is_empty, allocation, expected_cv)
+
             return SolverResult(
                 algorithm_id="bayesian_core",
                 success=True,
@@ -227,6 +415,7 @@ class BayesianCoreSolver:
                     "stable_allocation": allocation,
                     "expected_coalition_values": expected_cv,
                     "core_type": core_type,
+                    **ranked,
                 },
                 metadata={
                     "players": players,

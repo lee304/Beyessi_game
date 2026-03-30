@@ -6,7 +6,7 @@ from typing import Any
 
 from backend.core.models import GameTree, GameTreeNode
 from backend.core.registry import AlgorithmRegistry
-from backend.core.solver import AlgorithmMeta, SolverResult
+from backend.core.solver import AlgorithmMeta, SolverResult, build_ranked_strategies, MIN_STRATEGIES
 from backend.core.tree_utils import validate_game_tree
 from backend.core.types import GameCategory, Complexity, NodeId, PlayerId
 
@@ -107,6 +107,121 @@ def _trace_equilibrium_path(
     return path
 
 
+def _enumerate_paths(
+    tree: GameTree,
+    node_id: NodeId,
+    current_path: list[NodeId],
+    current_actions: dict[NodeId, str],
+    max_paths: int,
+) -> list[tuple[list[NodeId], dict[NodeId, str], dict[PlayerId, float]]]:
+    """枚举从 node_id 出发的所有可能路径 (DFS), 返回 (path, actions, payoffs).
+
+    对于机会节点, 取概率最大的分支. 每条路径由各决策节点的选择组成.
+    限制最大路径数以避免组合爆炸.
+    """
+    node: GameTreeNode = tree.nodes[node_id]
+
+    if node.is_terminal:
+        if node.payoffs is None:
+            return []
+        return [(list(current_path), dict(current_actions), dict(node.payoffs))]
+
+    if not node.children:
+        return []
+
+    # 机会节点: 仅沿概率最大的分支继续
+    if node.is_chance:
+        if not node.chance_probs:
+            return []
+        best_action = max(node.chance_probs, key=node.chance_probs.get)  # type: ignore[arg-type]
+        child_id = node.children.get(best_action)
+        if child_id is None:
+            return []
+        return _enumerate_paths(
+            tree, child_id, current_path + [child_id],
+            current_actions, max_paths,
+        )
+
+    # 决策节点: 尝试所有行动
+    results: list[tuple[list[NodeId], dict[NodeId, str], dict[PlayerId, float]]] = []
+    for action, child_id in node.children.items():
+        if len(results) >= max_paths:
+            break
+        new_actions = dict(current_actions)
+        new_actions[node_id] = action
+        sub_paths = _enumerate_paths(
+            tree, child_id, current_path + [child_id],
+            new_actions, max_paths - len(results),
+        )
+        results.extend(sub_paths)
+        if len(results) >= max_paths:
+            break
+
+    return results
+
+
+def _build_backward_induction_ranked(
+    tree: GameTree,
+    optimal_actions: dict[NodeId, str],
+    equilibrium_path: list[NodeId],
+    equilibrium_payoffs: dict[PlayerId, float],
+) -> dict[str, Any]:
+    """构建逆向归纳法的多策略排序: 枚举博弈路径, 以P1收益排序."""
+    max_paths = 20  # 限制枚举路径数
+
+    all_paths = _enumerate_paths(
+        tree, tree.root, [tree.root], {}, max_paths,
+    )
+
+    if not all_paths:
+        # 至少包含均衡路径本身
+        all_paths = [(equilibrium_path, optimal_actions, equilibrium_payoffs)]
+
+    # 去重 (相同终端节点的路径只保留一条)
+    seen_terminals: set[str] = set()
+    unique_paths: list[tuple[list[NodeId], dict[NodeId, str], dict[PlayerId, float]]] = []
+    for path, actions, payoffs in all_paths:
+        terminal = path[-1] if path else ""
+        if terminal not in seen_terminals:
+            seen_terminals.add(terminal)
+            unique_paths.append((path, actions, payoffs))
+
+    # 确保均衡路径在列表中
+    eq_terminal = equilibrium_path[-1] if equilibrium_path else ""
+    has_eq = any(p[-1] == eq_terminal for p, _, _ in unique_paths)
+    if not has_eq:
+        unique_paths.insert(0, (equilibrium_path, optimal_actions, equilibrium_payoffs))
+
+    strategies: list[dict[str, Any]] = []
+    payoffs_list: list[dict[str, float]] = []
+
+    for path, actions, payoffs in unique_paths:
+        terminal_id = path[-1] if path else "?"
+        is_spe = (path == equilibrium_path)
+
+        # 描述路径中各决策节点的行动
+        action_desc = " -> ".join(
+            f"{nid}:{actions[nid]}" for nid in path
+            if nid in actions
+        )
+
+        strategies.append({
+            "name": f"路径至 {terminal_id}" + (" (SPE)" if is_spe else ""),
+            "name_en": f"Path to {terminal_id}" + (" (SPE)" if is_spe else ""),
+            "description": action_desc or "直达终端",
+            "path": path,
+            "is_spe": is_spe,
+        })
+        payoffs_list.append(payoffs)
+
+    if not strategies:
+        return {"ranked_strategies": [], "normalization_range": {}}
+
+    # 以第一个玩家 (P1) 收益排序
+    sort_key = tree.players[0] if tree.players else None
+    return build_ranked_strategies(strategies, payoffs_list, sort_key=sort_key)
+
+
 @AlgorithmRegistry.register
 class BackwardInductionSolver:
     """逆向归纳法 (Backward Induction).
@@ -183,6 +298,11 @@ class BackwardInductionSolver:
             # 追踪均衡路径
             equilibrium_path = _trace_equilibrium_path(tree, optimal_actions)
 
+            # ── 构建多策略排序 ──
+            ranked = _build_backward_induction_ranked(
+                tree, optimal_actions, equilibrium_path, equilibrium_payoffs,
+            )
+
             return SolverResult(
                 algorithm_id=algorithm_id,
                 success=True,
@@ -190,6 +310,7 @@ class BackwardInductionSolver:
                     "optimal_actions": optimal_actions,
                     "equilibrium_path": equilibrium_path,
                     "equilibrium_payoffs": equilibrium_payoffs,
+                    **ranked,
                 },
                 metadata={
                     "nodes_total": len(tree.nodes),

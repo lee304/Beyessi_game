@@ -12,7 +12,7 @@ import numpy as np
 
 from backend.core.models import StochasticGameDef
 from backend.core.registry import AlgorithmRegistry
-from backend.core.solver import AlgorithmMeta, SolverResult
+from backend.core.solver import AlgorithmMeta, SolverResult, build_ranked_strategies, MIN_STRATEGIES
 from backend.core.types import GameCategory, Complexity
 
 
@@ -181,6 +181,35 @@ class TeamDPSolver:
 
             V, policy, iters = _team_value_iteration(game)
 
+            # ------ 构建 ranked_strategies ------
+            # 枚举所有联合行动组合, 按各状态加权的团队总奖励排序
+            joint_actions = _enumerate_joint_actions(game.action_spaces)
+            players = game.players
+            strategies: list[dict[str, Any]] = []
+            payoffs_list: list[dict[str, float]] = []
+
+            for ja in joint_actions:
+                ja_key = _joint_action_key(ja)
+                # 计算各状态下该联合行动的即时团队奖励 + 折扣未来值
+                total_team_reward = 0.0
+                per_player_reward: dict[str, float] = {p: 0.0 for p in players}
+                for state in game.states:
+                    rewards_for_action = game.rewards.get(state, {}).get(ja_key, {})
+                    for p in players:
+                        r = rewards_for_action.get(p, 0.0)
+                        per_player_reward[p] += r
+                        total_team_reward += r
+
+                strategies.append({
+                    "joint_action": ja,
+                    "description": f"联合行动 {ja_key}",
+                })
+                payoffs_list.append({
+                    p: round(per_player_reward[p], 6) for p in players
+                })
+
+            ranked_output = build_ranked_strategies(strategies, payoffs_list)
+
             return SolverResult(
                 algorithm_id=algorithm_id,
                 success=True,
@@ -190,6 +219,7 @@ class TeamDPSolver:
                     "iterations": iters,
                     "num_states": len(game.states),
                     "num_players": len(game.players),
+                    **ranked_output,
                 },
             )
         except (ValueError, KeyError, TypeError) as exc:

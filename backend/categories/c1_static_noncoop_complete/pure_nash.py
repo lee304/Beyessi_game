@@ -9,7 +9,7 @@ import numpy as np
 from backend.core.matrix_utils import payoff_matrices_from_lists, best_response_pure
 from backend.core.models import TwoPlayerPayoff
 from backend.core.registry import AlgorithmRegistry
-from backend.core.solver import AlgorithmMeta, SolverResult
+from backend.core.solver import AlgorithmMeta, SolverResult, build_ranked_strategies, MIN_STRATEGIES
 from backend.core.types import Complexity, GameCategory
 
 
@@ -90,6 +90,32 @@ class PureNashSolver:
                             "payoff_b": float(B[i, j]),
                         })
 
+            # ---- ranked_strategies: enumerate ALL pure strategy profiles ----
+            all_profiles: list[dict[str, Any]] = []
+            all_payoffs: list[dict[str, float]] = []
+            for i in range(m):
+                for j in range(n):
+                    is_ne = any(
+                        eq["row_index"] == i and eq["col_index"] == j
+                        for eq in equilibria
+                    )
+                    all_profiles.append({
+                        "row_player": payoff.row_strategies[i],
+                        "col_player": payoff.col_strategies[j],
+                        "row_index": i,
+                        "col_index": j,
+                        "is_nash_equilibrium": is_ne,
+                    })
+                    all_payoffs.append({
+                        "row_player": float(A[i, j]),
+                        "col_player": float(B[i, j]),
+                    })
+
+            ranked = build_ranked_strategies(all_profiles, all_payoffs)
+            ranked["ranked_strategies"] = ranked["ranked_strategies"][
+                :max(MIN_STRATEGIES, len(equilibria))
+            ]
+
             return SolverResult(
                 algorithm_id=algorithm_id,
                 success=True,
@@ -97,6 +123,8 @@ class PureNashSolver:
                     "equilibria": equilibria,
                     "count": len(equilibria),
                     "has_pure_nash": len(equilibria) > 0,
+                    "ranked_strategies": ranked["ranked_strategies"],
+                    "normalization_range": ranked["normalization_range"],
                 },
                 metadata={
                     "matrix_shape": [m, n],

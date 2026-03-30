@@ -12,7 +12,7 @@ import numpy as np
 
 from backend.core.lp_utils import solve_lp
 from backend.core.registry import AlgorithmRegistry
-from backend.core.solver import AlgorithmMeta, SolverResult
+from backend.core.solver import AlgorithmMeta, SolverResult, build_ranked_strategies, MIN_STRATEGIES
 from backend.core.types import GameCategory, Complexity
 
 
@@ -153,6 +153,112 @@ class DynamicCoreSolver:
 
             is_nonempty, allocations = _solve_dynamic_core(player_set, periods, discount)
 
+            # ------ 构建 ranked_strategies ------
+            strategies: list[dict[str, Any]] = []
+            payoffs_list: list[dict[str, float]] = []
+
+            if is_nonempty and allocations:
+                # 策略1: LP 默认核心分配 (平衡点)
+                # 用折扣加权的各期总分配作为 payoff
+                discounted_alloc: dict[str, float] = {p: 0.0 for p in player_set}
+                for t, alloc in enumerate(allocations):
+                    weight = discount ** t
+                    for p in player_set:
+                        discounted_alloc[p] += weight * alloc.get(p, 0.0)
+
+                strategies.append({
+                    "type": "core_balanced",
+                    "allocations": allocations,
+                    "description": "核心平衡分配 (LP默认)",
+                })
+                payoffs_list.append({p: round(v, 6) for p, v in discounted_alloc.items()})
+
+                # 为每个玩家生成偏向该玩家的核心分配
+                n = len(player_set)
+                player_index = {p: i for i, p in enumerate(player_set)}
+                coalitions = _enumerate_coalitions(player_set)
+
+                for target_player in player_set:
+                    if len(strategies) >= max(MIN_STRATEGIES, n + 1):
+                        break
+                    per_period_allocs: list[dict[str, float]] = []
+                    feasible = True
+
+                    for t_idx in range(len(periods)):
+                        values = periods[t_idx]
+                        grand_key = _coalition_key(player_set)
+                        grand_value = values.get(grand_key, 0.0)
+                        num_coalitions = len(coalitions)
+
+                        # LP: max x[target], s.t. x(S) >= v(S), x(N) = v(N)
+                        c = np.zeros(n)
+                        c[player_index[target_player]] = -1.0  # maximize
+
+                        if num_coalitions > 0:
+                            A_ub = np.zeros((num_coalitions, n))
+                            b_ub = np.zeros(num_coalitions)
+                            for row, coalition in enumerate(coalitions):
+                                coal_val = values.get(_coalition_key(coalition), 0.0)
+                                for p in coalition:
+                                    A_ub[row, player_index[p]] = -1.0
+                                b_ub[row] = -coal_val
+                        else:
+                            A_ub = None
+                            b_ub = None
+
+                        A_eq = np.ones((1, n))
+                        b_eq = np.array([grand_value])
+                        bounds = [(None, None)] * n
+
+                        result = solve_lp(
+                            c=c, A_ub=A_ub, b_ub=b_ub,
+                            A_eq=A_eq, b_eq=b_eq, bounds=bounds,
+                        )
+                        if not result.success:
+                            feasible = False
+                            break
+                        per_period_allocs.append(
+                            {player_set[i]: float(result.solution[i]) for i in range(n)}
+                        )
+
+                    if not feasible:
+                        continue
+
+                    disc_alloc: dict[str, float] = {p: 0.0 for p in player_set}
+                    for t_idx, alloc in enumerate(per_period_allocs):
+                        weight = discount ** t_idx
+                        for p in player_set:
+                            disc_alloc[p] += weight * alloc.get(p, 0.0)
+
+                    strategies.append({
+                        "type": f"core_favor_{target_player}",
+                        "allocations": per_period_allocs,
+                        "description": f"核心分配 (最大化 {target_player})",
+                    })
+                    payoffs_list.append({p: round(v, 6) for p, v in disc_alloc.items()})
+
+            # 补充等分策略 (如果策略仍不足)
+            if len(strategies) < MIN_STRATEGIES:
+                equal_allocs: list[dict[str, float]] = []
+                disc_equal: dict[str, float] = {p: 0.0 for p in player_set}
+                for t_idx, values in enumerate(periods):
+                    grand_key = _coalition_key(player_set)
+                    grand_value = values.get(grand_key, 0.0)
+                    share = grand_value / max(len(player_set), 1)
+                    alloc = {p: share for p in player_set}
+                    equal_allocs.append(alloc)
+                    weight = discount ** t_idx
+                    for p in player_set:
+                        disc_equal[p] += weight * share
+                strategies.append({
+                    "type": "equal_split",
+                    "allocations": equal_allocs,
+                    "description": "等分分配",
+                })
+                payoffs_list.append({p: round(v, 6) for p, v in disc_equal.items()})
+
+            ranked_output = build_ranked_strategies(strategies, payoffs_list)
+
             return SolverResult(
                 algorithm_id=algorithm_id,
                 success=True,
@@ -162,6 +268,7 @@ class DynamicCoreSolver:
                     "num_periods": len(periods),
                     "num_players": len(player_set),
                     "discount_factor": discount,
+                    **ranked_output,
                 },
             )
         except (ValueError, KeyError, TypeError) as exc:

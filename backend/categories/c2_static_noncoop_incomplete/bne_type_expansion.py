@@ -6,7 +6,7 @@ from itertools import product
 from typing import Any
 
 from backend.core.types import GameCategory, Complexity, PlayerId, TypeId, StrategyId
-from backend.core.solver import AlgorithmMeta, SolverResult
+from backend.core.solver import AlgorithmMeta, SolverResult, build_ranked_strategies, MIN_STRATEGIES
 from backend.core.registry import AlgorithmRegistry
 from backend.core.models import BayesianGame, TypeSpace
 
@@ -249,12 +249,41 @@ class BNETypeExpansionSolver:
 
             bne_profiles: list[dict[str, dict[str, str]]] = []
 
+            # 收集所有策略组合及其期望收益, 用于 ranked_strategies
+            all_strategies: list[dict[str, Any]] = []
+            all_payoffs: list[dict[str, float]] = []
+
             for combo in product(*strategy_lists):
                 profile = dict(zip(player_ids, combo))
-                if _is_bne(game, player_ids, type_spaces_map, profile):
-                    # 转换为可序列化格式
-                    serializable = {pid: dict(mapping) for pid, mapping in profile.items()}
+                serializable = {pid: dict(mapping) for pid, mapping in profile.items()}
+                is_bne_flag = _is_bne(game, player_ids, type_spaces_map, profile)
+
+                if is_bne_flag:
                     bne_profiles.append(serializable)
+
+                # 计算每个玩家的期望收益
+                payoffs: dict[str, float] = {}
+                for pid in player_ids:
+                    payoffs[pid] = _compute_expected_payoff(
+                        game, player_ids, type_spaces_map, profile, pid,
+                    )
+
+                all_strategies.append({
+                    "profile": serializable,
+                    "is_bne": is_bne_flag,
+                })
+                all_payoffs.append(payoffs)
+
+            # 构建排序后的策略列表
+            ranked = build_ranked_strategies(all_strategies, all_payoffs)
+
+            # 确保至少输出 MIN_STRATEGIES 条 (或全部, 若不足)
+            ranked_list = ranked["ranked_strategies"]
+            if len(ranked_list) > max(MIN_STRATEGIES, len(bne_profiles)):
+                # 保留: 所有 BNE 标记的 + 排名靠前的补足到 MIN_STRATEGIES
+                keep_count = max(MIN_STRATEGIES, len(bne_profiles))
+                ranked_list = ranked_list[:keep_count]
+                ranked = {**ranked, "ranked_strategies": ranked_list}
 
             return SolverResult(
                 algorithm_id="bne_type_expansion",
@@ -263,6 +292,7 @@ class BNETypeExpansionSolver:
                     "bne_profiles": bne_profiles,
                     "num_bne_found": len(bne_profiles),
                     "num_pure_strategy_profiles": num_profiles,
+                    **ranked,
                 },
                 metadata={
                     "players": player_ids,

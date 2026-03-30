@@ -8,7 +8,7 @@ from itertools import product, permutations
 from typing import Any
 
 from backend.core.types import GameCategory, Complexity, PlayerId, TypeId
-from backend.core.solver import AlgorithmMeta, SolverResult
+from backend.core.solver import AlgorithmMeta, SolverResult, build_ranked_strategies, MIN_STRATEGIES
 from backend.core.registry import AlgorithmRegistry
 
 
@@ -123,6 +123,73 @@ def _compute_monte_carlo_bayesian_shapley(
     return {pid: v / num_samples for pid, v in accumulated.items()}
 
 
+def _build_shapley_ranked(
+    players: list[PlayerId],
+    shapley_allocation: dict[PlayerId, float],
+    total_allocated: float,
+    type_spaces: dict[PlayerId, list[TypeId]],
+    player_order: list[PlayerId],
+    prior: dict[str, float],
+    coalition_value_fn: dict[str, dict[str, float]],
+) -> dict[str, Any]:
+    """构建多策略排序: Bayesian Shapley / 均分 / 按个体期望值比例."""
+    strategies: list[dict[str, Any]] = []
+    payoffs_list: list[dict[str, float]] = []
+
+    # 策略 1: 贝叶斯 Shapley 值 (最优)
+    strategies.append({
+        "name": "贝叶斯Shapley值",
+        "name_en": "Bayesian Shapley Value",
+        "description": "基于边际贡献的期望分配",
+    })
+    payoffs_list.append(dict(shapley_allocation))
+
+    # 策略 2: 均分期望大联盟价值
+    n = len(players)
+    if n > 0 and abs(total_allocated) > 1e-15:
+        equal_share = total_allocated / n
+        equal_alloc = {pid: equal_share for pid in players}
+    else:
+        equal_alloc = {pid: 0.0 for pid in players}
+    strategies.append({
+        "name": "均分大联盟期望值",
+        "name_en": "Equal Split of Grand Coalition",
+        "description": "将期望大联盟价值在所有玩家间均分",
+    })
+    payoffs_list.append(equal_alloc)
+
+    # 策略 3: 按个体期望值比例分配
+    # 个体期望值 = E[v({i})]
+    all_type_lists = [type_spaces[pid] for pid in player_order]
+    individual_ev: dict[PlayerId, float] = {pid: 0.0 for pid in players}
+    for type_combo in product(*all_type_lists):
+        tp_key = _type_profile_key(list(type_combo))
+        prob = prior.get(tp_key, 0.0)
+        if prob < 1e-15:
+            continue
+        cv = coalition_value_fn.get(tp_key, {})
+        for pid in players:
+            ck = _coalition_key([pid])
+            individual_ev[pid] += prob * cv.get(ck, 0.0)
+
+    total_individual = sum(individual_ev.values())
+    if abs(total_individual) > 1e-15 and abs(total_allocated) > 1e-15:
+        proportional_alloc = {
+            pid: (individual_ev[pid] / total_individual) * total_allocated
+            for pid in players
+        }
+    else:
+        proportional_alloc = {pid: 0.0 for pid in players}
+    strategies.append({
+        "name": "按个体期望值比例",
+        "name_en": "Proportional to Individual Expected Values",
+        "description": "按各玩家单独期望价值的比例分配大联盟价值",
+    })
+    payoffs_list.append(proportional_alloc)
+
+    return build_ranked_strategies(strategies, payoffs_list)
+
+
 @AlgorithmRegistry.register
 class BayesianShapleySolver:
     """贝叶斯Shapley值求解器.
@@ -229,6 +296,12 @@ class BayesianShapleySolver:
             # 计算总分配值 (用于验证效率性)
             total_allocated = sum(allocation.values())
 
+            # ── 构建多策略排序 ──
+            ranked = _build_shapley_ranked(
+                players, allocation, total_allocated,
+                type_spaces, player_order, prior, coalition_value_fn,
+            )
+
             return SolverResult(
                 algorithm_id="bayesian_shapley",
                 success=True,
@@ -236,6 +309,7 @@ class BayesianShapleySolver:
                     "expected_allocation": allocation,
                     "total_allocated": total_allocated,
                     "method_used": method,
+                    **ranked,
                 },
                 metadata={
                     "players": players,

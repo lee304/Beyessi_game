@@ -10,7 +10,7 @@ from __future__ import annotations
 from typing import Any
 
 from backend.core.registry import AlgorithmRegistry
-from backend.core.solver import AlgorithmMeta, SolverResult
+from backend.core.solver import AlgorithmMeta, SolverResult, build_ranked_strategies, MIN_STRATEGIES
 from backend.core.types import GameCategory, Complexity
 
 
@@ -146,6 +146,40 @@ class VcgMechanismSolver:
             # 检验预算平衡性 (VCG通常不满足)
             total_payment = sum(payments.values())
 
+            # ------ 构建 ranked_strategies ------
+            # 枚举所有可行分配, 按社会福利排序
+            strategies: list[dict[str, Any]] = []
+            payoffs_list: list[dict[str, float]] = []
+
+            alloc_welfare_list: list[tuple[str, float, dict[str, float]]] = []
+            for alloc in allocations:
+                sw = sum(
+                    valuations.get(agent, {}).get(alloc, 0.0) for agent in agents
+                )
+                agent_vals = {
+                    agent: valuations.get(agent, {}).get(alloc, 0.0)
+                    for agent in agents
+                }
+                alloc_welfare_list.append((alloc, sw, agent_vals))
+
+            alloc_welfare_list.sort(key=lambda x: x[1], reverse=True)
+
+            for alloc_name, sw, agent_vals in alloc_welfare_list[
+                : max(MIN_STRATEGIES, len(alloc_welfare_list))
+            ]:
+                is_optimal = alloc_name == best_alloc
+                strategies.append({
+                    "allocation": alloc_name,
+                    "is_vcg_optimal": is_optimal,
+                    "description": (
+                        f"分配 {alloc_name}"
+                        + (" (VCG最优)" if is_optimal else "")
+                    ),
+                })
+                payoffs_list.append(agent_vals)
+
+            ranked_output = build_ranked_strategies(strategies, payoffs_list)
+
             return SolverResult(
                 algorithm_id=algorithm_id,
                 success=True,
@@ -157,6 +191,7 @@ class VcgMechanismSolver:
                     "total_payment_collected": total_payment,
                     "budget_balanced": abs(total_payment) < 1e-9,
                     "individual_rational": all(u >= -1e-9 for u in utilities.values()),
+                    **ranked_output,
                 },
             )
         except (ValueError, KeyError, TypeError) as exc:

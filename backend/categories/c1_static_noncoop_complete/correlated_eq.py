@@ -10,7 +10,7 @@ from backend.core.lp_utils import solve_lp
 from backend.core.matrix_utils import payoff_matrices_from_lists
 from backend.core.models import TwoPlayerPayoff
 from backend.core.registry import AlgorithmRegistry
-from backend.core.solver import AlgorithmMeta, SolverResult
+from backend.core.solver import AlgorithmMeta, SolverResult, build_ranked_strategies, MIN_STRATEGIES
 from backend.core.types import Complexity, GameCategory
 
 _VALID_OBJECTIVES = ("social_welfare", "max_min")
@@ -269,6 +269,28 @@ class CorrelatedEqSolver:
             ep_a = float(probs @ A.flatten())
             ep_b = float(probs @ B.flatten())
 
+            # ---- ranked_strategies: all action pairs ranked by total payoff ----
+            all_strategies: list[dict[str, Any]] = []
+            all_payoffs: list[dict[str, float]] = []
+            for i in range(m):
+                for j in range(n):
+                    p = float(probs[i * n + j])
+                    all_strategies.append({
+                        "row_action": payoff.row_strategies[i],
+                        "col_action": payoff.col_strategies[j],
+                        "probability": round(max(p, 0.0), 10),
+                        "in_support": p > 1e-10,
+                    })
+                    all_payoffs.append({
+                        "row_player": float(A[i, j]),
+                        "col_player": float(B[i, j]),
+                    })
+
+            ranked = build_ranked_strategies(all_strategies, all_payoffs)
+            ranked["ranked_strategies"] = ranked["ranked_strategies"][
+                :max(MIN_STRATEGIES, len(distribution))
+            ]
+
             return SolverResult(
                 algorithm_id=algorithm_id,
                 success=True,
@@ -280,6 +302,8 @@ class CorrelatedEqSolver:
                         "row_player": round(ep_a, 10),
                         "col_player": round(ep_b, 10),
                     },
+                    "ranked_strategies": ranked["ranked_strategies"],
+                    "normalization_range": ranked["normalization_range"],
                 },
                 metadata={
                     "matrix_shape": [m, n],

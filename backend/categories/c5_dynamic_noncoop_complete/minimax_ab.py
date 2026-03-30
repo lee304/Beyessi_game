@@ -6,7 +6,7 @@ from typing import Any
 
 from backend.core.models import GameTree, GameTreeNode
 from backend.core.registry import AlgorithmRegistry
-from backend.core.solver import AlgorithmMeta, SolverResult
+from backend.core.solver import AlgorithmMeta, SolverResult, build_ranked_strategies, MIN_STRATEGIES
 from backend.core.tree_utils import validate_game_tree
 from backend.core.types import GameCategory, Complexity, NodeId, PlayerId
 
@@ -153,6 +153,51 @@ def _find_optimal_action(
     return None
 
 
+def _build_minimax_ranked(
+    tree: GameTree,
+    search_depth: int | None,
+    maximizing_player: PlayerId,
+    minimizing_player: PlayerId,
+    optimal_action: str | None,
+) -> dict[str, Any]:
+    """枚举根节点所有行动及其 minimax 值, 构建多策略排序."""
+    root_node = tree.nodes[tree.root]
+    if not root_node.children:
+        return {"ranked_strategies": [], "normalization_range": {}}
+
+    strategies: list[dict[str, Any]] = []
+    payoffs_list: list[dict[str, float]] = []
+
+    for action, child_id in root_node.children.items():
+        state = _SearchState()
+        child_depth = (search_depth - 1) if search_depth is not None else None
+        value, pv = _minimax_ab(
+            tree, child_id, child_depth,
+            float("-inf"), float("inf"),
+            maximizing_player, minimizing_player, state,
+        )
+
+        is_optimal = (action == optimal_action)
+        strategies.append({
+            "name": f"行动 {action}" + (" (最优)" if is_optimal else ""),
+            "name_en": f"Action {action}" + (" (Optimal)" if is_optimal else ""),
+            "description": f"根节点选择行动 '{action}', minimax值 = {value:.4f}",
+            "action": action,
+            "is_optimal": is_optimal,
+            "principal_variation": [tree.root] + pv,
+        })
+        # 零和博弈: maximizer 收益 = value, minimizer 收益 = -value
+        payoffs_list.append({
+            maximizing_player: value,
+            minimizing_player: -value,
+        })
+
+    if not strategies:
+        return {"ranked_strategies": [], "normalization_range": {}}
+
+    return build_ranked_strategies(strategies, payoffs_list, sort_key=maximizing_player)
+
+
 @AlgorithmRegistry.register
 class MinimaxAlphaBetaSolver:
     """Minimax + Alpha-Beta 剪枝.
@@ -267,6 +312,12 @@ class MinimaxAlphaBetaSolver:
 
             optimal_action = _find_optimal_action(tree, principal_variation)
 
+            # ── 构建多策略排序 ──
+            ranked = _build_minimax_ranked(
+                tree, search_depth, maximizing_player, minimizing_player,
+                optimal_action,
+            )
+
             return SolverResult(
                 algorithm_id=algorithm_id,
                 success=True,
@@ -276,6 +327,7 @@ class MinimaxAlphaBetaSolver:
                     "principal_variation": principal_variation,
                     "nodes_evaluated": state.nodes_evaluated,
                     "nodes_pruned": state.nodes_pruned,
+                    **ranked,
                 },
                 metadata={
                     "nodes_total": len(tree.nodes),

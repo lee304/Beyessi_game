@@ -12,7 +12,7 @@ import numpy as np
 
 from backend.core.models import GameTree, GameTreeNode
 from backend.core.registry import AlgorithmRegistry
-from backend.core.solver import AlgorithmMeta, SolverResult
+from backend.core.solver import AlgorithmMeta, SolverResult, build_ranked_strategies, MIN_STRATEGIES
 from backend.core.types import GameCategory, Complexity, NodeId, PlayerId
 
 
@@ -267,6 +267,81 @@ class CfrSolver:
             # 提取平均策略
             avg_strategy = _get_average_strategy(cfr_state["strategy_sums"])
 
+            # ------ 构建 ranked_strategies ------
+            # 为每个信息集按概率排序行动, 组合出完整策略剖面
+            # 策略1: 每个信息集取概率最高的行动
+            # 策略2+: 依次在某个信息集替换为次优行动
+            info_set_ids = list(avg_strategy.keys())
+            if info_set_ids:
+                # 每个信息集的行动按概率降序排列
+                ranked_actions: dict[str, list[tuple[str, float]]] = {}
+                for is_id, action_probs in avg_strategy.items():
+                    ranked_actions[is_id] = sorted(
+                        action_probs.items(), key=lambda x: x[1], reverse=True,
+                    )
+
+                # 策略1: 每个信息集取最佳行动
+                best_profile = {is_id: ranked_actions[is_id][0][0] for is_id in info_set_ids}
+                best_prob = sum(
+                    ranked_actions[is_id][0][1] for is_id in info_set_ids
+                ) / max(len(info_set_ids), 1)
+
+                strategies: list[dict[str, Any]] = [
+                    {"profile": dict(best_profile), "description": "最优行动组合"},
+                ]
+                payoffs_list: list[dict[str, float]] = [
+                    {"expected_probability": round(best_prob, 6)},
+                ]
+
+                # 生成替代策略: 在每个信息集替换为次优行动
+                generated = 1
+                for is_id in info_set_ids:
+                    if generated >= max(MIN_STRATEGIES, len(info_set_ids)):
+                        break
+                    if len(ranked_actions[is_id]) < 2:
+                        continue
+                    alt_action, alt_prob = ranked_actions[is_id][1]
+                    alt_profile = dict(best_profile)
+                    alt_profile[is_id] = alt_action
+                    avg_prob = (
+                        best_prob * len(info_set_ids)
+                        - ranked_actions[is_id][0][1]
+                        + alt_prob
+                    ) / max(len(info_set_ids), 1)
+                    strategies.append({
+                        "profile": alt_profile,
+                        "description": f"信息集 {is_id} 替换为 {alt_action}",
+                    })
+                    payoffs_list.append({"expected_probability": round(avg_prob, 6)})
+                    generated += 1
+
+                # 如果策略不足 MIN_STRATEGIES, 尝试第三优行动替换
+                for is_id in info_set_ids:
+                    if generated >= MIN_STRATEGIES:
+                        break
+                    if len(ranked_actions[is_id]) < 3:
+                        continue
+                    alt_action, alt_prob = ranked_actions[is_id][2]
+                    alt_profile = dict(best_profile)
+                    alt_profile[is_id] = alt_action
+                    avg_prob = (
+                        best_prob * len(info_set_ids)
+                        - ranked_actions[is_id][0][1]
+                        + alt_prob
+                    ) / max(len(info_set_ids), 1)
+                    strategies.append({
+                        "profile": alt_profile,
+                        "description": f"信息集 {is_id} 替换为 {alt_action}",
+                    })
+                    payoffs_list.append({"expected_probability": round(avg_prob, 6)})
+                    generated += 1
+
+                ranked_output = build_ranked_strategies(
+                    strategies, payoffs_list, sort_key="expected_probability",
+                )
+            else:
+                ranked_output = build_ranked_strategies([], [])
+
             return SolverResult(
                 algorithm_id=algorithm_id,
                 success=True,
@@ -275,6 +350,7 @@ class CfrSolver:
                     "iterations_run": iterations,
                     "variant": variant,
                     "num_info_sets": len(avg_strategy),
+                    **ranked_output,
                 },
             )
         except (ValueError, KeyError, TypeError) as exc:

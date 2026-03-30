@@ -9,7 +9,7 @@ from itertools import product
 from typing import Any
 
 from backend.core.registry import AlgorithmRegistry
-from backend.core.solver import AlgorithmMeta, SolverResult
+from backend.core.solver import AlgorithmMeta, SolverResult, build_ranked_strategies, MIN_STRATEGIES
 from backend.core.types import GameCategory, Complexity
 
 
@@ -224,6 +224,99 @@ class SignalingGameSolver:
                 else:
                     semi_separating.append(eq_info)
 
+            # ------ 构建 ranked_strategies ------
+            # 合并所有类型均衡到一个列表, 用 sender payoffs 排序
+            all_equilibria = (
+                [("separating", eq) for eq in separating]
+                + [("pooling", eq) for eq in pooling]
+                + [("semi_separating", eq) for eq in semi_separating]
+            )
+
+            strategies: list[dict[str, Any]] = []
+            payoffs_list: list[dict[str, float]] = []
+
+            for eq_type, eq in all_equilibria:
+                sender_payoffs = eq.get("payoffs", {}).get("sender", {})
+                # 用 prior 加权计算期望发送者收益
+                expected_sender = sum(
+                    prior.get(t, 0.0) * sender_payoffs.get(t, 0.0)
+                    for t in sender_types
+                )
+                # 计算接收者期望收益
+                expected_receiver = 0.0
+                for t in sender_types:
+                    sig = eq["sender_strategy"].get(t, "")
+                    act = eq.get("receiver_responses", {}).get(sig, "")
+                    expected_receiver += prior.get(t, 0.0) * receiver_utility.get(
+                        t, {}
+                    ).get(sig, {}).get(act, 0.0)
+
+                strategies.append({
+                    "type": eq_type,
+                    "sender_strategy": eq["sender_strategy"],
+                    "receiver_responses": eq.get("receiver_responses", {}),
+                    "description": f"{eq_type} equilibrium",
+                })
+                payoffs_list.append({
+                    "sender": round(expected_sender, 6),
+                    "receiver": round(expected_receiver, 6),
+                })
+
+            # 如果均衡不足 MIN_STRATEGIES, 补充非均衡策略组合
+            if len(strategies) < MIN_STRATEGIES:
+                seen_sender_strats = {
+                    tuple(sorted(eq["sender_strategy"].items()))
+                    for _, eq in all_equilibria
+                }
+                for strategy_tuple in product(signals, repeat=len(sender_types)):
+                    if len(strategies) >= MIN_STRATEGIES:
+                        break
+                    s_strat = dict(zip(sender_types, strategy_tuple))
+                    s_key = tuple(sorted(s_strat.items()))
+                    if s_key in seen_sender_strats:
+                        continue
+                    seen_sender_strats.add(s_key)
+
+                    # 计算接收者最优响应 (even if sender has no incentive)
+                    used_sigs = set(s_strat.values())
+                    r_responses: dict[str, str] = {}
+                    for sig in signals:
+                        if sig in used_sigs:
+                            best_a, _ = _check_receiver_br(
+                                sig, s_strat, prior, sender_types,
+                                receiver_actions, receiver_utility,
+                            )
+                            r_responses[sig] = best_a if best_a else receiver_actions[0]
+                        else:
+                            r_responses[sig] = receiver_actions[0]
+
+                    exp_s = sum(
+                        prior.get(t, 0.0)
+                        * sender_utility.get(t, {}).get(
+                            s_strat[t], {}
+                        ).get(r_responses.get(s_strat[t], ""), 0.0)
+                        for t in sender_types
+                    )
+                    exp_r = sum(
+                        prior.get(t, 0.0)
+                        * receiver_utility.get(t, {}).get(
+                            s_strat[t], {}
+                        ).get(r_responses.get(s_strat[t], ""), 0.0)
+                        for t in sender_types
+                    )
+                    strategies.append({
+                        "type": "non_equilibrium",
+                        "sender_strategy": s_strat,
+                        "receiver_responses": {s: r_responses[s] for s in used_sigs},
+                        "description": "非均衡策略组合",
+                    })
+                    payoffs_list.append({
+                        "sender": round(exp_s, 6),
+                        "receiver": round(exp_r, 6),
+                    })
+
+            ranked_output = build_ranked_strategies(strategies, payoffs_list)
+
             return SolverResult(
                 algorithm_id=algorithm_id,
                 success=True,
@@ -232,6 +325,7 @@ class SignalingGameSolver:
                     "pooling_equilibria": pooling,
                     "semi_separating_equilibria": semi_separating,
                     "total_equilibria": len(separating) + len(pooling) + len(semi_separating),
+                    **ranked_output,
                 },
                 metadata={
                     "num_types": len(sender_types),

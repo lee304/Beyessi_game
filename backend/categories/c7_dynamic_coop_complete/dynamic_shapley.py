@@ -12,7 +12,7 @@ from itertools import permutations
 from typing import Any
 
 from backend.core.registry import AlgorithmRegistry
-from backend.core.solver import AlgorithmMeta, SolverResult
+from backend.core.solver import AlgorithmMeta, SolverResult, build_ranked_strategies, MIN_STRATEGIES
 from backend.core.types import GameCategory, Complexity
 
 _MAX_EXACT = 12
@@ -145,6 +145,74 @@ class DynamicShapleySolver:
                 for p in player_set:
                     discounted_total[p] += weight * sv[p]
 
+            # ------ 构建 ranked_strategies ------
+            strategies: list[dict[str, Any]] = []
+            payoffs_list_ranked: list[dict[str, float]] = []
+
+            # 策略1: Shapley值分配
+            strategies.append({
+                "type": "shapley",
+                "per_period": per_period,
+                "description": "动态Shapley值分配",
+            })
+            payoffs_list_ranked.append(
+                {p: round(discounted_total[p], 6) for p in player_set}
+            )
+
+            # 策略2: 等分分配
+            equal_total: dict[str, float] = {p: 0.0 for p in player_set}
+            equal_per_period: list[dict[str, float]] = []
+            for t, values in enumerate(periods):
+                grand_key = _coalition_key(player_set)
+                grand_value = values.get(grand_key, 0.0)
+                share = grand_value / max(len(player_set), 1)
+                equal_per_period.append({p: share for p in player_set})
+                weight = discount ** t
+                for p in player_set:
+                    equal_total[p] += weight * share
+            strategies.append({
+                "type": "equal_split",
+                "per_period": equal_per_period,
+                "description": "等分分配",
+            })
+            payoffs_list_ranked.append(
+                {p: round(equal_total[p], 6) for p in player_set}
+            )
+
+            # 策略3: 按个人贡献比例分配
+            proportional_total: dict[str, float] = {p: 0.0 for p in player_set}
+            proportional_per_period: list[dict[str, float]] = []
+            for t, values in enumerate(periods):
+                grand_key = _coalition_key(player_set)
+                grand_value = values.get(grand_key, 0.0)
+                # 个人贡献 = v({i})
+                individual_vals = {
+                    p: values.get(p, 0.0) for p in player_set
+                }
+                total_individual = sum(individual_vals.values())
+                if total_individual > 0:
+                    proportional_alloc = {
+                        p: grand_value * individual_vals[p] / total_individual
+                        for p in player_set
+                    }
+                else:
+                    share = grand_value / max(len(player_set), 1)
+                    proportional_alloc = {p: share for p in player_set}
+                proportional_per_period.append(proportional_alloc)
+                weight = discount ** t
+                for p in player_set:
+                    proportional_total[p] += weight * proportional_alloc[p]
+            strategies.append({
+                "type": "proportional",
+                "per_period": proportional_per_period,
+                "description": "按个人贡献比例分配",
+            })
+            payoffs_list_ranked.append(
+                {p: round(proportional_total[p], 6) for p in player_set}
+            )
+
+            ranked_output = build_ranked_strategies(strategies, payoffs_list_ranked)
+
             return SolverResult(
                 algorithm_id=algorithm_id,
                 success=True,
@@ -154,6 +222,7 @@ class DynamicShapleySolver:
                     "num_periods": len(periods),
                     "discount_factor": discount,
                     "method_used": method,
+                    **ranked_output,
                 },
             )
         except (ValueError, KeyError, TypeError) as exc:

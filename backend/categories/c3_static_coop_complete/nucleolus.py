@@ -16,7 +16,7 @@ import numpy as np
 from backend.core.lp_utils import solve_lp
 from backend.core.models import CoalitionValueFunction
 from backend.core.registry import AlgorithmRegistry
-from backend.core.solver import AlgorithmMeta, SolverResult
+from backend.core.solver import AlgorithmMeta, SolverResult, build_ranked_strategies, MIN_STRATEGIES
 from backend.core.types import Complexity, GameCategory
 
 _EPS_TOL = 1e-8
@@ -290,6 +290,36 @@ class NucleolusSolver:
 
         is_in_core = min_excess >= -_EPS_TOL
 
+        # ---- ranked_strategies: 多种分配方案对比 ----
+        strategies_desc: list[dict[str, Any]] = []
+        payoffs_list: list[dict[str, float]] = []
+
+        # 1) 核仁
+        strategies_desc.append({"name": "核仁", "name_en": "Nucleolus"})
+        payoffs_list.append(dict(nucleolus))
+
+        # 2) 均等分配: v(N) / n
+        equal_split = {p: grand_value / n for p in player_set}
+        strategies_desc.append({"name": "均等分配", "name_en": "Equal Split"})
+        payoffs_list.append(equal_split)
+
+        # 3) 按个体价值比例分配
+        individual_values = {
+            p: _get_coalition_value(values, [p]) for p in player_set
+        }
+        total_individual = sum(individual_values.values())
+        if total_individual > 1e-15:
+            proportional = {
+                p: (individual_values[p] / total_individual) * grand_value
+                for p in player_set
+            }
+        else:
+            proportional = dict(equal_split)
+        strategies_desc.append({"name": "个体价值比例分配", "name_en": "Proportional to Individual Value"})
+        payoffs_list.append(proportional)
+
+        ranked = build_ranked_strategies(strategies_desc, payoffs_list)
+
         return SolverResult(
             algorithm_id=algorithm_id,
             success=True,
@@ -303,5 +333,6 @@ class NucleolusSolver:
                 "coalition_excesses": excesses,
                 "num_players": n,
                 "num_coalitions": len(all_coalitions),
+                **ranked,
             },
         )

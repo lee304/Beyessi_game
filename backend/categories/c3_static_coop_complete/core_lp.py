@@ -13,7 +13,7 @@ import numpy as np
 from backend.core.lp_utils import solve_lp
 from backend.core.models import CoalitionValueFunction
 from backend.core.registry import AlgorithmRegistry
-from backend.core.solver import AlgorithmMeta, SolverResult
+from backend.core.solver import AlgorithmMeta, SolverResult, build_ranked_strategies, MIN_STRATEGIES
 from backend.core.types import Complexity, GameCategory
 
 
@@ -182,6 +182,63 @@ class CoreLPSolver:
             allocation = {
                 player_set[i]: float(result.solution[i]) for i in range(n)
             }
+
+            # ---- ranked_strategies: 核心极端点 ----
+            # 对每个玩家, 求解 max x_i s.t. x in Core, 得到核心极端点
+            strategies_desc: list[dict[str, Any]] = []
+            payoffs_list: list[dict[str, float]] = []
+
+            # 先添加可行性LP的默认核心分配
+            strategies_desc.append({
+                "name": "核心分配(默认)", "name_en": "Core Allocation (default)",
+            })
+            payoffs_list.append(allocation)
+
+            seen_allocations: set[tuple[float, ...]] = {
+                tuple(round(allocation[p], 10) for p in player_set)
+            }
+
+            for target_i in range(n):
+                # max x_{target_i}  =>  min -x_{target_i}
+                c_max = np.zeros(n)
+                c_max[target_i] = -1.0
+
+                try:
+                    max_result = solve_lp(
+                        c=c_max,
+                        A_ub=A_ub,
+                        b_ub=b_ub,
+                        A_eq=A_eq,
+                        b_eq=b_eq,
+                        bounds=bounds,
+                    )
+                except Exception:
+                    continue
+
+                if max_result.success:
+                    alloc_i = {
+                        player_set[j]: float(max_result.solution[j])
+                        for j in range(n)
+                    }
+                    sig = tuple(round(alloc_i[p], 10) for p in player_set)
+                    if sig not in seen_allocations:
+                        seen_allocations.add(sig)
+                        strategies_desc.append({
+                            "name": f"核心极端点(max {player_set[target_i]})",
+                            "name_en": f"Core Extreme (max {player_set[target_i]})",
+                        })
+                        payoffs_list.append(alloc_i)
+
+            # 若极端点不足 MIN_STRATEGIES, 添加均等分配作为参考
+            if len(strategies_desc) < MIN_STRATEGIES:
+                equal_split = {p: grand_value / n for p in player_set}
+                strategies_desc.append({
+                    "name": "均等分配(参考)", "name_en": "Equal Split (reference)",
+                })
+                payoffs_list.append(equal_split)
+
+            ranked = build_ranked_strategies(strategies_desc, payoffs_list)
+
             return SolverResult(
                 algorithm_id=algorithm_id,
                 success=True,
@@ -190,6 +247,7 @@ class CoreLPSolver:
                     "core_allocation": allocation,
                     "grand_coalition_value": grand_value,
                     "num_coalitions_checked": num_coalitions,
+                    **ranked,
                 },
             )
 

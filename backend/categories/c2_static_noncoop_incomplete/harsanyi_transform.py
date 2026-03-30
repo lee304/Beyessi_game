@@ -6,7 +6,7 @@ from itertools import product
 from typing import Any
 
 from backend.core.types import GameCategory, Complexity, PlayerId, TypeId, StrategyId
-from backend.core.solver import AlgorithmMeta, SolverResult
+from backend.core.solver import AlgorithmMeta, SolverResult, build_ranked_strategies, MIN_STRATEGIES
 from backend.core.registry import AlgorithmRegistry
 from backend.core.models import BayesianGame, TypeSpace
 
@@ -215,6 +215,15 @@ class HarsanyiTransformSolver:
             for strats in expanded.values():
                 total_profiles *= len(strats)
 
+            # 5. 构建 ranked_strategies
+            strategies_desc: list[dict[str, Any]] = []
+            payoffs_list: list[dict[str, float]] = []
+            for profile_key, player_payoffs in payoff_matrix.items():
+                strategies_desc.append({"profile_key": profile_key})
+                payoffs_list.append(player_payoffs)
+
+            ranked = build_ranked_strategies(strategies_desc, payoffs_list)
+
             return SolverResult(
                 algorithm_id="harsanyi_transform",
                 success=True,
@@ -223,6 +232,7 @@ class HarsanyiTransformSolver:
                     "expanded_strategies": expanded_labels,
                     "expected_payoff_matrix": payoff_matrix,
                     "num_expanded_profiles": total_profiles,
+                    **ranked,
                 },
                 metadata={
                     "players": player_ids,

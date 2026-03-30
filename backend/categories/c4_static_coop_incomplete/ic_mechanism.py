@@ -7,7 +7,7 @@ from typing import Any
 import numpy as np
 
 from backend.core.types import GameCategory, Complexity, PlayerId, TypeId
-from backend.core.solver import AlgorithmMeta, SolverResult
+from backend.core.solver import AlgorithmMeta, SolverResult, build_ranked_strategies, MIN_STRATEGIES
 from backend.core.registry import AlgorithmRegistry
 from backend.core.lp_utils import solve_lp
 
@@ -83,6 +83,52 @@ class ICMechanismSolver:
 
 def _type_profile_key(types: list[str]) -> str:
     return ",".join(types)
+
+
+def _build_mechanism_ranked(
+    agents: list[str],
+    allocs: list[str],
+    type_profiles: list[str],
+    prior: dict[str, float],
+    profile_types: dict[str, dict[str, str]],
+    valuations: dict[str, dict[str, dict[str, float]]],
+    allocation_rule: dict[str, dict[str, float]],
+    transfer_scheme: dict[str, dict[str, float]],
+) -> dict[str, Any]:
+    """为每个可行分配构建策略, 以期望社会福利排序."""
+    strategies: list[dict[str, Any]] = []
+    payoffs_list: list[dict[str, float]] = []
+
+    for alloc_key in allocs:
+        # 计算该分配在各类型组合下的期望收益 (加权求和)
+        agent_welfare: dict[str, float] = {a: 0.0 for a in agents}
+        for tp_key in type_profiles:
+            prob = prior.get(tp_key, 0.0)
+            if prob < 1e-15:
+                continue
+            agent_type_map = profile_types[tp_key]
+            # 分配概率 (从优化结果中获取)
+            alloc_prob = allocation_rule.get(tp_key, {}).get(alloc_key, 0.0)
+            if abs(alloc_prob) < 1e-15:
+                continue
+            for agent in agents:
+                a_type = agent_type_map[agent]
+                v = valuations.get(agent, {}).get(a_type, {}).get(alloc_key, 0.0)
+                t = transfer_scheme.get(tp_key, {}).get(agent, 0.0)
+                agent_welfare[agent] += prob * alloc_prob * (v - t)
+
+        strategies.append({
+            "name": f"分配方案 {alloc_key}",
+            "name_en": f"Allocation {alloc_key}",
+            "description": f"可行分配 '{alloc_key}' 的期望净收益",
+            "allocation_key": alloc_key,
+        })
+        payoffs_list.append(agent_welfare)
+
+    if not strategies:
+        return {"ranked_strategies": [], "normalization_range": {}}
+
+    return build_ranked_strategies(strategies, payoffs_list)
 
 
 def _solve_mechanism(
@@ -333,6 +379,12 @@ def _solve_mechanism(
 
     objective_value = -float(result.optimal_value)  # 还原最大化值
 
+    # ── 构建多策略排序 ──
+    ranked = _build_mechanism_ranked(
+        agents, allocs, type_profiles, prior, profile_types,
+        valuations, allocation_rule, transfer_scheme,
+    )
+
     return SolverResult(
         algorithm_id="ic_mechanism",
         success=True,
@@ -341,6 +393,7 @@ def _solve_mechanism(
             "transfer_scheme": transfer_scheme,
             "objective_value": round(objective_value, 10),
             "objective_type": objective,
+            **ranked,
         },
         metadata={
             "agents": agents,

@@ -10,7 +10,7 @@ from itertools import product as iterproduct
 from typing import Any
 
 from backend.core.registry import AlgorithmRegistry
-from backend.core.solver import AlgorithmMeta, SolverResult
+from backend.core.solver import AlgorithmMeta, SolverResult, build_ranked_strategies, MIN_STRATEGIES
 from backend.core.types import GameCategory, Complexity
 
 
@@ -179,6 +179,7 @@ class DecPomdpSolver:
             action_lists = [agent_actions[a] for a in agents]
             best_reward = float("-inf")
             best_policy: dict[str, dict[str, str]] = {}
+            all_evaluated: list[tuple[dict[str, dict[str, str]], float]] = []
 
             for combo in iterproduct(*action_lists):
                 policy: dict[str, dict[str, str]] = {}
@@ -190,9 +191,32 @@ class DecPomdpSolver:
                     obs_probs, reward_func, initial_belief, horizon,
                     discount, policy,
                 )
+                all_evaluated.append((policy, val))
                 if val > best_reward:
                     best_reward = val
                     best_policy = policy
+
+            # ------ 构建 ranked_strategies ------
+            # 按期望奖励降序排列所有联合策略
+            all_evaluated.sort(key=lambda x: x[1], reverse=True)
+
+            strategies: list[dict[str, Any]] = []
+            payoffs_list: list[dict[str, float]] = []
+
+            for pol, val in all_evaluated[:max(MIN_STRATEGIES, len(all_evaluated))]:
+                ja_desc = {
+                    agent: pol[agent]["*"] for agent in agents
+                }
+                strategies.append({
+                    "joint_action": ja_desc,
+                    "policy": pol,
+                    "description": f"联合行动 {','.join(ja_desc[a] for a in agents)}",
+                })
+                payoffs_list.append({"team_reward": round(val, 6)})
+
+            ranked_output = build_ranked_strategies(
+                strategies, payoffs_list, sort_key="team_reward",
+            )
 
             return SolverResult(
                 algorithm_id=algorithm_id,
@@ -203,6 +227,7 @@ class DecPomdpSolver:
                     "horizon": horizon,
                     "num_agents": len(agents),
                     "num_states": len(states),
+                    **ranked_output,
                 },
             )
         except (ValueError, KeyError, TypeError) as exc:

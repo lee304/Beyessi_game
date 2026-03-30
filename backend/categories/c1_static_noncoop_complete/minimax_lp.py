@@ -8,7 +8,7 @@ import numpy as np
 
 from backend.core.lp_utils import solve_lp
 from backend.core.registry import AlgorithmRegistry
-from backend.core.solver import AlgorithmMeta, SolverResult
+from backend.core.solver import AlgorithmMeta, SolverResult, build_ranked_strategies, MIN_STRATEGIES
 from backend.core.types import Complexity, GameCategory
 
 
@@ -198,6 +198,41 @@ class MinimaxLPSolver:
                 if col_probs[j] > 0
             }
 
+            # ---- ranked_strategies: optimal mixed + each pure row strategy ----
+            strategies: list[dict[str, Any]] = []
+            payoffs_list: list[dict[str, float]] = []
+
+            # Add the optimal mixed strategy
+            strategies.append({
+                "type": "optimal_mixed",
+                "description": "LP最优混合策略",
+                "row_strategy": row_strategy,
+                "col_strategy": col_strategy,
+            })
+            payoffs_list.append({
+                "row_player": game_value,
+                "col_player": -game_value,
+            })
+
+            # Add each pure row strategy vs optimal col
+            for i in range(m):
+                ep = float(A[i, :] @ col_probs)
+                strategies.append({
+                    "type": "pure_row",
+                    "description": f"纯策略 {row_names[i]}",
+                    "row_strategy": {row_names[i]: 1.0},
+                    "col_strategy": col_strategy,
+                })
+                payoffs_list.append({
+                    "row_player": ep,
+                    "col_player": -ep,
+                })
+
+            ranked = build_ranked_strategies(strategies, payoffs_list, sort_key="row_player")
+            ranked["ranked_strategies"] = ranked["ranked_strategies"][
+                :max(MIN_STRATEGIES, 1)
+            ]
+
             return SolverResult(
                 algorithm_id=algorithm_id,
                 success=True,
@@ -205,6 +240,8 @@ class MinimaxLPSolver:
                     "game_value": round(game_value, 10),
                     "row_strategy": row_strategy,
                     "col_strategy": col_strategy,
+                    "ranked_strategies": ranked["ranked_strategies"],
+                    "normalization_range": ranked["normalization_range"],
                 },
                 metadata={
                     "matrix_shape": [m, n],

@@ -11,7 +11,7 @@ from typing import Any
 import numpy as np
 
 from backend.core.registry import AlgorithmRegistry
-from backend.core.solver import AlgorithmMeta, SolverResult
+from backend.core.solver import AlgorithmMeta, SolverResult, build_ranked_strategies, MIN_STRATEGIES
 from backend.core.types import GameCategory, Complexity
 
 
@@ -239,6 +239,50 @@ class PbviSolver:
                 discount, horizon, num_bp,
             )
 
+            # ------ 构建 ranked_strategies ------
+            # 按 value 降序排列 policies 中的条目
+            strategies: list[dict[str, Any]] = []
+            payoffs_list: list[dict[str, float]] = []
+
+            # 去重: 按 action 分组, 保留每个 action 的最高 value
+            action_best: dict[str, tuple[dict[str, Any], float]] = {}
+            for pol_entry in policies:
+                action = pol_entry.get("action", "")
+                val = pol_entry.get("value", 0.0)
+                if action not in action_best or val > action_best[action][1]:
+                    action_best[action] = (pol_entry, val)
+
+            sorted_actions = sorted(
+                action_best.values(), key=lambda x: x[1], reverse=True,
+            )
+
+            for pol_entry, val in sorted_actions:
+                strategies.append({
+                    "action": pol_entry.get("action", ""),
+                    "belief_summary": pol_entry.get("belief_summary", {}),
+                    "description": f"行动 {pol_entry.get('action', '')} (值={val})",
+                })
+                payoffs_list.append({"value": round(val, 4)})
+
+            # 如果策略不足 MIN_STRATEGIES, 补充其余行动
+            if len(strategies) < MIN_STRATEGIES:
+                used_actions = {s["action"] for s in strategies}
+                for action in actions_list:
+                    if len(strategies) >= MIN_STRATEGIES:
+                        break
+                    if action in used_actions:
+                        continue
+                    strategies.append({
+                        "action": action,
+                        "belief_summary": {},
+                        "description": f"行动 {action} (未被选中)",
+                    })
+                    payoffs_list.append({"value": 0.0})
+
+            ranked_output = build_ranked_strategies(
+                strategies, payoffs_list, sort_key="value",
+            )
+
             return SolverResult(
                 algorithm_id=algorithm_id,
                 success=True,
@@ -249,6 +293,7 @@ class PbviSolver:
                     "num_belief_points": num_bp,
                     "num_states": len(states),
                     "num_actions": len(actions_list),
+                    **ranked_output,
                 },
             )
         except (ValueError, KeyError, TypeError) as exc:

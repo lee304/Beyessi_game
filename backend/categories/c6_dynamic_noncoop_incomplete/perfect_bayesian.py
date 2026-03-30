@@ -14,7 +14,7 @@ from typing import Any
 
 from backend.core.models import GameTree, GameTreeNode
 from backend.core.registry import AlgorithmRegistry
-from backend.core.solver import AlgorithmMeta, SolverResult
+from backend.core.solver import AlgorithmMeta, SolverResult, build_ranked_strategies, MIN_STRATEGIES
 from backend.core.types import GameCategory, Complexity, NodeId, PlayerId
 
 _EPS = 1e-9
@@ -257,12 +257,81 @@ class PerfectBayesianSolver:
                     }
                     equilibria.append(eq_data)
 
+            # ------ 构建 ranked_strategies ------
+            strategies: list[dict[str, Any]] = []
+            payoffs_list: list[dict[str, float]] = []
+
+            for idx, eq in enumerate(equilibria):
+                # 用该均衡的行为策略计算各玩家从根节点开始的期望收益
+                behavioral_eq: dict[str, dict[str, float]] = {}
+                for is_id, chosen in eq["strategy"].items():
+                    actions_for_is = []
+                    for _pid, p_is in info_sets_by_player.items():
+                        if is_id in p_is:
+                            nodes = p_is[is_id]
+                            first_node = tree.nodes[nodes[0]]
+                            actions_for_is = (
+                                list(first_node.actions) if first_node.actions
+                                else list(first_node.children.keys())
+                            )
+                            break
+                    behavioral_eq[is_id] = {
+                        a: (1.0 if a == chosen else 0.0) for a in actions_for_is
+                    } if actions_for_is else {chosen: 1.0}
+
+                eq_payoffs: dict[str, float] = {}
+                for pid in tree.players:
+                    eq_payoffs[pid] = round(
+                        _expected_payoff(tree, tree.root, behavioral_eq, pid), 6,
+                    )
+
+                strategies.append({
+                    "equilibrium_index": idx,
+                    "strategy": eq["strategy"],
+                    "description": f"PBE #{idx + 1}",
+                })
+                payoffs_list.append(eq_payoffs)
+
+            # 如果均衡数量不足 MIN_STRATEGIES, 补充非均衡策略组合
+            if len(strategies) < MIN_STRATEGIES:
+                seen_strategies = {
+                    tuple(sorted(eq["strategy"].items())) for eq in equilibria
+                }
+                for combo in product(*action_lists):
+                    if len(strategies) >= MIN_STRATEGIES:
+                        break
+                    strat_dict = dict(zip(is_ids, combo))
+                    strat_key = tuple(sorted(strat_dict.items()))
+                    if strat_key in seen_strategies:
+                        continue
+                    seen_strategies.add(strat_key)
+
+                    behavioral_alt: dict[str, dict[str, float]] = {}
+                    for is_id, actions_for, chosen in zip(is_ids, action_lists, combo):
+                        behavioral_alt[is_id] = {
+                            a: (1.0 if a == chosen else 0.0) for a in actions_for
+                        }
+                    alt_payoffs: dict[str, float] = {}
+                    for pid in tree.players:
+                        alt_payoffs[pid] = round(
+                            _expected_payoff(tree, tree.root, behavioral_alt, pid), 6,
+                        )
+                    strategies.append({
+                        "equilibrium_index": -1,
+                        "strategy": strat_dict,
+                        "description": f"非均衡策略组合",
+                    })
+                    payoffs_list.append(alt_payoffs)
+
+            ranked_output = build_ranked_strategies(strategies, payoffs_list)
+
             return SolverResult(
                 algorithm_id=algorithm_id,
                 success=True,
                 data={
                     "equilibria": equilibria,
                     "total_found": len(equilibria),
+                    **ranked_output,
                 },
                 metadata={
                     "info_sets_count": len(all_info_sets),
