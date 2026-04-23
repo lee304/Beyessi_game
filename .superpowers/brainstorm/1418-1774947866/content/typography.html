@@ -1,0 +1,122 @@
+<h2>方案 A：排版体系设计</h2>
+<p class="subtitle">当前 24px 基础字号 → 14px，信息密度提升约 70%</p>
+
+<div class="split">
+  <div class="mockup">
+    <div class="mockup-header">当前排版（问题）</div>
+    <div class="mockup-body" style="background:#0a1628; padding:20px;">
+      <div style="font-family:system-ui; color:#e0e6ed;">
+        <h1 style="font-size:32px; color:#00d4ff; letter-spacing:2px; margin:0 0 16px; text-shadow:0 0 10px rgba(0,212,255,0.3);">智能博弈模型系统 v0.1</h1>
+        <div style="display:flex; gap:16px;">
+          <div style="width:220px; background:#0d1f35; padding:12px; border-radius:6px; flex-shrink:0;">
+            <div style="font-size:24px; padding:12px; color:#00d4ff; background:rgba(0,212,255,0.08); border-radius:4px; margin-bottom:8px;">📦 能力包输入解析</div>
+            <div style="font-size:24px; padding:12px; color:#7a8ba0;">⚙️ 博弈场景配置</div>
+            <div style="font-size:24px; padding:12px; color:#7a8ba0;">🗄️ 战法库管理</div>
+          </div>
+          <div style="flex:1; background:#0d1f35; padding:16px; border-radius:6px;">
+            <div style="font-size:24px; font-weight:600; margin-bottom:12px; color:#e0e6ed;">能力包列表</div>
+            <div style="font-size:24px; color:#7a8ba0; background:#0a1628; padding:12px; border-radius:4px; margin-bottom:8px;">红方-电子对抗能力包 v1.2</div>
+            <div style="font-size:24px; color:#7a8ba0; background:#0a1628; padding:12px; border-radius:4px;">蓝方-防空作战能力包 v2.0</div>
+          </div>
+        </div>
+        <p style="font-size:12px; color:#ff5252; margin-top:12px;">⚠ 问题：菜单项 24px 导致侧边栏只能显示少量选项，内容区文字过大浪费空间</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="mockup">
+    <div class="mockup-header">优化后排版</div>
+    <div class="mockup-body" style="background:#1a1f2e; padding:20px;">
+      <div style="font-family:system-ui; color:#e0e6ed;">
+        <h1 style="font-size:20px; color:#5EB5CC; letter-spacing:1px; margin:0 0 12px; font-weight:600;">智能博弈模型系统 v0.1</h1>
+        <div style="display:flex; gap:12px;">
+          <div style="width:200px; background:#151a28; padding:8px; border-radius:6px; flex-shrink:0;">
+            <div style="font-size:14px; padding:8px 10px; color:#5EB5CC; background:rgba(94,181,204,0.08); border-radius:4px; margin-bottom:4px;">📦 能力包输入解析</div>
+            <div style="font-size:14px; padding:8px 10px; color:#8a95a8;">⚙️ 博弈场景配置</div>
+            <div style="font-size:14px; padding:8px 10px; color:#8a95a8;">🗄️ 战法库管理</div>
+            <div style="font-size:14px; padding:8px 10px; color:#8a95a8;">🔢 贝叶斯CPT表管理</div>
+            <div style="font-size:14px; padding:8px 10px; color:#8a95a8;">⚡ 智能博弈模型求解</div>
+            <div style="font-size:14px; padding:8px 10px; color:#8a95a8;">📝 博弈模型源代码</div>
+          </div>
+          <div style="flex:1; background:#151a28; padding:12px; border-radius:6px;">
+            <div style="font-size:16px; font-weight:600; margin-bottom:8px; color:#e0e6ed;">能力包列表</div>
+            <div style="font-size:14px; color:#c0c8d4; background:#1a1f2e; padding:8px 10px; border-radius:4px; margin-bottom:4px; border:1px solid #2a3345;">红方-电子对抗能力包 <span style="font-size:12px; color:#5EB5CC; background:rgba(94,181,204,0.1); padding:2px 6px; border-radius:3px;">v1.2</span></div>
+            <div style="font-size:14px; color:#c0c8d4; background:#1a1f2e; padding:8px 10px; border-radius:4px; margin-bottom:4px; border:1px solid #2a3345;">蓝方-防空作战能力包 <span style="font-size:12px; color:#5EB5CC; background:rgba(94,181,204,0.1); padding:2px 6px; border-radius:3px;">v2.0</span></div>
+            <div style="font-size:14px; color:#c0c8d4; background:#1a1f2e; padding:8px 10px; border-radius:4px; margin-bottom:4px; border:1px solid #2a3345;">红方-信息战能力包 <span style="font-size:12px; color:#5EB5CC; background:rgba(94,181,204,0.1); padding:2px 6px; border-radius:3px;">v1.0</span></div>
+            <div style="font-size:14px; color:#c0c8d4; background:#1a1f2e; padding:8px 10px; border-radius:4px; border:1px solid #2a3345;">蓝方-网络防御能力包 <span style="font-size:12px; color:#5EB5CC; background:rgba(94,181,204,0.1); padding:2px 6px; border-radius:3px;">v3.1</span></div>
+          </div>
+        </div>
+        <p style="font-size:12px; color:#22c55e; margin-top:12px;">✓ 改进：同样空间内展示更多信息，视觉层次更清晰</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section" style="margin-top:24px;">
+  <h3>排版阶梯规范</h3>
+  <table style="width:100%; border-collapse:collapse; font-size:14px;">
+    <thead>
+      <tr style="border-bottom:2px solid #444;">
+        <th style="text-align:left; padding:8px; color:#aaa;">用途</th>
+        <th style="text-align:left; padding:8px; color:#aaa;">当前</th>
+        <th style="text-align:left; padding:8px; color:#aaa;">优化后</th>
+        <th style="text-align:left; padding:8px; color:#aaa;">行高</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr style="border-bottom:1px solid #333;">
+        <td style="padding:8px;">页面标题 (h1)</td>
+        <td style="padding:8px; color:#ff5252;">32px</td>
+        <td style="padding:8px; color:#22c55e;">20px (semibold)</td>
+        <td style="padding:8px;">28px</td>
+      </tr>
+      <tr style="border-bottom:1px solid #333;">
+        <td style="padding:8px;">区域标题 (h2/h3)</td>
+        <td style="padding:8px; color:#ff5252;">24px</td>
+        <td style="padding:8px; color:#22c55e;">16px (semibold)</td>
+        <td style="padding:8px;">24px</td>
+      </tr>
+      <tr style="border-bottom:1px solid #333;">
+        <td style="padding:8px;">正文/菜单/按钮</td>
+        <td style="padding:8px; color:#ff5252;">24px</td>
+        <td style="padding:8px; color:#22c55e;">14px (regular)</td>
+        <td style="padding:8px;">22px</td>
+      </tr>
+      <tr style="border-bottom:1px solid #333;">
+        <td style="padding:8px;">表格内容/矩阵单元格</td>
+        <td style="padding:8px; color:#ff5252;">24px</td>
+        <td style="padding:8px; color:#22c55e;">13px (regular)</td>
+        <td style="padding:8px;">20px</td>
+      </tr>
+      <tr style="border-bottom:1px solid #333;">
+        <td style="padding:8px;">标签/徽章/辅助文字</td>
+        <td style="padding:8px; color:#ff5252;">~20px</td>
+        <td style="padding:8px; color:#22c55e;">12px (medium)</td>
+        <td style="padding:8px;">16px</td>
+      </tr>
+      <tr>
+        <td style="padding:8px;">源代码编辑器</td>
+        <td style="padding:8px; color:#ff5252;">24px</td>
+        <td style="padding:8px; color:#22c55e;">14px (monospace)</td>
+        <td style="padding:8px;">22px</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="options" style="margin-top:24px;">
+  <div class="option" data-choice="approve-typo" onclick="toggleSelect(this)">
+    <div class="letter">✓</div>
+    <div class="content">
+      <h3>认可排版方案</h3>
+      <p>字号阶梯和行高设置合理，继续下一部分</p>
+    </div>
+  </div>
+  <div class="option" data-choice="adjust-typo" onclick="toggleSelect(this)">
+    <div class="letter">✎</div>
+    <div class="content">
+      <h3>需要调整</h3>
+      <p>请在终端中说明需要调整的地方</p>
+    </div>
+  </div>
+</div>

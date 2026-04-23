@@ -1,0 +1,87 @@
+<h2>人因工程 UI 优化方案</h2>
+<p class="subtitle">基于人因工程原则的中度重设计 — 保留暗色基调，修正可用性问题</p>
+
+<div class="section">
+  <h3>当前问题诊断</h3>
+  <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:24px;">
+    <div style="background:rgba(255,82,82,0.1); border:1px solid rgba(255,82,82,0.3); border-radius:8px; padding:16px;">
+      <strong style="color:#ff5252;">字号/密度</strong>
+      <p style="font-size:14px; color:#aaa; margin:8px 0 0;">24px 基础字号过大 → 信息密度低，矩阵/表格需大量滚动</p>
+    </div>
+    <div style="background:rgba(255,171,64,0.1); border:1px solid rgba(255,171,64,0.3); border-radius:8px; padding:16px;">
+      <strong style="color:#ffab40;">视觉疲劳</strong>
+      <p style="font-size:14px; color:#aaa; margin:8px 0 0;">纯深蓝底+高饱和青色 → 对比度过高，长期使用刺眼</p>
+    </div>
+    <div style="background:rgba(64,196,255,0.1); border:1px solid rgba(64,196,255,0.3); border-radius:8px; padding:16px;">
+      <strong style="color:#40c4ff;">空间分配</strong>
+      <p style="font-size:14px; color:#aaa; margin:8px 0 0;">侧边栏 220px 固定 + 24px 字号 → 内容区利用率低</p>
+    </div>
+    <div style="background:rgba(179,127,235,0.1); border:1px solid rgba(179,127,235,0.3); border-radius:8px; padding:16px;">
+      <strong style="color:#b37feb;">风格一致性</strong>
+      <p style="font-size:14px; color:#aaa; margin:8px 0 0;">SourceCodePage 用 Catppuccin 色系 vs 其他页面用赛博青色</p>
+    </div>
+  </div>
+</div>
+
+<h3>选择优化方案</h3>
+<p class="subtitle">三种方案均保留暗色主题基调</p>
+
+<div class="options">
+  <div class="option" data-choice="a" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>方案 A：人因修正（专注可读性）</h3>
+      <p><strong>核心思路：</strong>最小化视觉干扰，最大化信息密度</p>
+      <ul style="font-size:14px; color:#bbb; margin:8px 0; padding-left:20px;">
+        <li><strong>字号：</strong>14px 基础 → 信息密度提升 70%，矩阵编辑器内使用 13px</li>
+        <li><strong>配色：</strong>降低主色饱和度 #00d4ff → #5EB5CC，减少眩光</li>
+        <li><strong>背景：</strong>#0a1628 → #1a1f2e（提高亮度，减少纯黑疲劳）</li>
+        <li><strong>布局：</strong>侧边栏可折叠 (64px 图标模式)，内容区最大化</li>
+        <li><strong>统一：</strong>SourceCodePage 融入全局色彩体系</li>
+      </ul>
+      <div class="pros-cons" style="margin-top:12px;">
+        <div class="pros"><h4>优势</h4><ul><li>改动量适中，风险低</li><li>直接解决信息密度问题</li><li>WCAG AA 对比度合规</li></ul></div>
+        <div class="cons"><h4>劣势</h4><ul><li>视觉层次改善有限</li><li>布局结构不变</li></ul></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="option" data-choice="b" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>方案 B：层次重构（推荐）</h3>
+      <p><strong>核心思路：</strong>建立清晰的视觉层次体系 + 认知负荷优化</p>
+      <ul style="font-size:14px; color:#bbb; margin:8px 0; padding-left:20px;">
+        <li><strong>字号体系：</strong>12/13/14/16/20/24px 六级排版阶梯，表格用 13px</li>
+        <li><strong>配色重构：</strong>Slate 色系底色 (#0f172a → #1e293b → #334155) 三层深度</li>
+        <li><strong>主色：</strong>降饱和青 #38bdf8 + 辅助蓝 #818cf8，Kill Chain 相位色保留但降饱和</li>
+        <li><strong>布局：</strong>响应式侧边栏 + 内容区 auto-fill 网格 + 表格区域全宽展开</li>
+        <li><strong>交互：</strong>表格操作区固定定位，减少视线跳转距离（Fitts' Law）</li>
+        <li><strong>统一：</strong>全局 Design Token 系统，所有页面共用一套变量</li>
+      </ul>
+      <div class="pros-cons" style="margin-top:12px;">
+        <div class="pros"><h4>优势</h4><ul><li>系统性解决所有四个问题</li><li>Slate 色系已被验证适合长时间使用</li><li>Design Token 便于未来扩展</li></ul></div>
+        <div class="cons"><h4>劣势</h4><ul><li>改动量较大</li><li>需要调整所有页面组件</li></ul></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="option" data-choice="c" onclick="toggleSelect(this)">
+    <div class="letter">C</div>
+    <div class="content">
+      <h3>方案 C：军事指控风格</h3>
+      <p><strong>核心思路：</strong>借鉴 C4ISR 指控界面设计语言</p>
+      <ul style="font-size:14px; color:#bbb; margin:8px 0; padding-left:20px;">
+        <li><strong>字号：</strong>13px 紧凑基础 + 高密度表格布局</li>
+        <li><strong>配色：</strong>军绿/琥珀色调 (#22c55e / #f59e0b)，低亮度高对比</li>
+        <li><strong>布局：</strong>仪表盘化设计，关键指标前置，面板可拖拽重排</li>
+        <li><strong>特色：</strong>状态指示灯、实时数据刷新动画、网格定位线</li>
+        <li><strong>统一：</strong>军标风格统一所有页面</li>
+      </ul>
+      <div class="pros-cons" style="margin-top:12px;">
+        <div class="pros"><h4>优势</h4><ul><li>高度匹配军事分析师场景</li><li>专业感强</li><li>信息密度最高</li></ul></div>
+        <div class="cons"><h4>劣势</h4><ul><li>改动量最大</li><li>对研究人员和开发者不够友好</li><li>实现复杂度高</li></ul></div>
+      </div>
+    </div>
+  </div>
+</div>

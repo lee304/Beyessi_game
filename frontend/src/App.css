@@ -1,0 +1,193 @@
+/* ===== Dark Tech Theme — CSS Variables ===== */
+:root {
+  /* Surfaces */
+  --bg-base:       #1a1f2e;
+  --bg-elevated:   #151a28;
+  --bg-surface:    #1e2536;
+  --bg-overlay:    #1e2536;
+  --bg-hover:      #252d3e;
+  --bg-selected:   rgba(94, 181, 204, 0.08);
+
+  /* Borders */
+  --border-primary:  #2a3345;
+  --border-subtle:   #222b3a;
+  --border-accent:   rgba(94, 181, 204, 0.25);
+
+  /* Text */
+  --text-primary:   #d0d7e2;
+  --text-secondary: #8a95a8;
+  --text-muted:     #5a6577;
+  --text-accent:    #5EB5CC;
+
+  /* Accent */
+  --accent-cyan:       #5EB5CC;
+  --accent-cyan-dim:   #4a9aaf;
+  --accent-cyan-bg:    rgba(94, 181, 204, 0.08);
+
+  /* Status */
+  --color-success: #4ade80;
+  --color-warning: #fbbf24;
+  --color-danger:  #f87171;
+  --color-info:    #60a5fa;
+
+  /* Shadows */
+  --shadow-card:  0 2px 8px rgba(0, 0, 0, 0.3);
+  --shadow-glow:  0 0 8px rgba(94, 181, 204, 0.1);
+
+  /* Scrollbar */
+  --scrollbar-track:       #1a1f2e;
+  --scrollbar-thumb:       #2a3345;
+  --scrollbar-thumb-hover: #354055;
+}
+
+/* ===== Reset ===== */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body, #root {
+  width: 100%;
+  height: 100%;
+  background: var(--bg-base);
+  color: var(--text-primary);
+  font-size: 14px;
+}
+
+/* ===== Global Scrollbar ===== */
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+*::-webkit-scrollbar-track {
+  background: var(--scrollbar-track);
+}
+
+*::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border-radius: 4px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-thumb-hover);
+}
+
+*::-webkit-scrollbar-corner {
+  background: var(--scrollbar-track);
+}
+
+/* ===== App Shell ===== */
+.app-layout {
+  min-height: 100vh;
+}
+
+.app-header {
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  height: 44px;
+  background: var(--bg-elevated) !important;
+  border-bottom: 1px solid var(--border-primary);
+  box-shadow: none;
+}
+
+.app-header h1 {
+  color: var(--text-accent);
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-shadow: none;
+}
+
+.app-header .version-tag {
+  font-size: 11px;
+  color: var(--text-secondary);
+  margin-left: 8px;
+}
+
+.app-content {
+  margin: 8px;
+  padding: 12px;
+  background: var(--bg-base);
+  min-height: 360px;
+  border-radius: 6px;
+}
+
+.app-sider {
+  border-right: 1px solid var(--border-primary) !important;
+  transition: width 0.2s ease;
+}
+
+.app-sider .ant-menu {
+  height: 100%;
+  border-right: none;
+}
+
+.app-sider .ant-menu-item {
+  border-left: 2px solid transparent;
+}
+
+.app-sider .ant-menu-item-selected {
+  border-left-color: var(--text-accent);
+}
+
+/* ===== Ant Design Dark Overrides ===== */
+
+/* Card glow border on hover */
+.ant-card {
+  border-color: var(--border-primary);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.ant-card:hover {
+  border-color: var(--border-accent);
+}
+
+/* Tag adjustments for dark bg */
+.ant-tag {
+  border-color: transparent;
+}
+
+/* Table cell borders */
+.ant-table-cell {
+  border-color: var(--border-subtle) !important;
+}
+
+/* Spin overlay */
+.ant-spin-nested-loading > .ant-spin-container::after {
+  background: rgba(26, 31, 46, 0.6);
+}
+
+/* Empty state text */
+.ant-empty-description {
+  color: var(--text-muted);
+}
+
+/* Form labels */
+.ant-form-item-label > label {
+  color: var(--text-secondary);
+}
+
+/* Popconfirm */
+.ant-popconfirm .ant-popover-inner {
+  background: var(--bg-overlay);
+}
+
+/* Timeline */
+.ant-timeline .ant-timeline-item-tail {
+  border-color: var(--border-primary);
+}
+
+/* Badge */
+.ant-badge .ant-badge-count {
+  box-shadow: none;
+}
+
+/* Utility: glow border */
+.glow-border {
+  border: 1px solid var(--border-accent);
+  box-shadow: var(--shadow-glow);
+}

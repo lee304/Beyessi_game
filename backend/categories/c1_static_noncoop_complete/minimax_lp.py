@@ -198,7 +198,7 @@ class MinimaxLPSolver:
                 if col_probs[j] > 0
             }
 
-            # ---- ranked_strategies: optimal mixed + each pure row strategy ----
+            # ---- ranked_strategies: optimal + exclusion variants + pure ----
             strategies: list[dict[str, Any]] = []
             payoffs_list: list[dict[str, float]] = []
 
@@ -213,6 +213,79 @@ class MinimaxLPSolver:
                 "row_player": game_value,
                 "col_player": -game_value,
             })
+
+            # Generate exclusion variants: re-solve LP excluding each
+            # support strategy to discover alternative mixed strategies
+            support_rows = [i for i in range(m) if row_probs[i] > 1e-10]
+            seen_keys: set[tuple[tuple[float, ...], ...]] = set()
+            seen_keys.add(tuple(
+                (round(float(row_probs[i]), 6),) for i in range(m)
+            ))
+
+            if len(support_rows) > 1:
+                for excl in support_rows:
+                    # Row LP with strategy excl forced to 0
+                    bounds_excl = [(0.0, None)] * m + [(None, None)]
+                    bounds_excl[excl] = (0.0, 0.0)
+                    lp_excl = solve_lp(
+                        c=c_row,
+                        A_ub=A_ub_row,
+                        b_ub=b_ub_row,
+                        A_eq=A_eq_row,
+                        b_eq=b_eq_row,
+                        bounds=bounds_excl,
+                    )
+                    if not lp_excl.success:
+                        continue
+                    rp_excl = np.where(
+                        np.abs(lp_excl.solution[:m]) < 1e-10, 0.0,
+                        lp_excl.solution[:m],
+                    )
+                    gv_excl = float(lp_excl.solution[m])
+
+                    # Dedup
+                    key = tuple(
+                        (round(float(rp_excl[i]), 6),) for i in range(m)
+                    )
+                    if key in seen_keys:
+                        continue
+                    seen_keys.add(key)
+
+                    # Solve column LP for this variant
+                    lp_col_excl = solve_lp(
+                        c=c_col,
+                        A_ub=A_ub_col,
+                        b_ub=b_ub_col,
+                        A_eq=A_eq_col,
+                        b_eq=b_eq_col,
+                        bounds=bounds_col,
+                    )
+                    cp_excl = col_probs  # fallback
+                    if lp_col_excl.success:
+                        cp_excl = np.where(
+                            np.abs(lp_col_excl.solution[:n]) < 1e-10, 0.0,
+                            lp_col_excl.solution[:n],
+                        )
+
+                    rs_excl = {
+                        row_names[i]: round(float(rp_excl[i]), 10)
+                        for i in range(m) if rp_excl[i] > 0
+                    }
+                    cs_excl = {
+                        col_names[j]: round(float(cp_excl[j]), 10)
+                        for j in range(n) if cp_excl[j] > 0
+                    }
+                    strategies.append({
+                        "type": "exclusion_variant",
+                        "description": f"排除 {row_names[excl]} 后的混合策略",
+                        "excluded": row_names[excl],
+                        "row_strategy": rs_excl,
+                        "col_strategy": cs_excl,
+                    })
+                    payoffs_list.append({
+                        "row_player": gv_excl,
+                        "col_player": -gv_excl,
+                    })
 
             # Add each pure row strategy vs optimal col
             for i in range(m):
@@ -230,7 +303,7 @@ class MinimaxLPSolver:
 
             ranked = build_ranked_strategies(strategies, payoffs_list, sort_key="row_player")
             ranked["ranked_strategies"] = ranked["ranked_strategies"][
-                :max(MIN_STRATEGIES, 1)
+                :max(MIN_STRATEGIES, len(strategies))
             ]
 
             return SolverResult(

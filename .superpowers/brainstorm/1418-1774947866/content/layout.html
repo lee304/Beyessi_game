@@ -1,0 +1,148 @@
+<h2>方案 A：布局优化</h2>
+<p class="subtitle">侧边栏可折叠 + 内容区最大化 + SourceCodePage 风格统一</p>
+
+<div class="section">
+  <h3>1. 侧边栏：可折叠设计</h3>
+  <p class="subtitle">展开 200px ↔ 折叠 64px（仅图标），用户可手动切换</p>
+</div>
+
+<div class="split">
+  <div class="mockup">
+    <div class="mockup-header">侧边栏展开态 (200px)</div>
+    <div class="mockup-body" style="background:#1a1f2e; padding:0;">
+      <div style="display:flex; height:320px;">
+        <div style="width:200px; background:#151a28; border-right:1px solid #2a3345; display:flex; flex-direction:column; flex-shrink:0;">
+          <div style="padding:12px 16px; border-bottom:1px solid #2a3345; display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-size:14px; color:#5EB5CC; font-weight:600;">导航</span>
+            <span style="font-size:12px; color:#8a95a8; cursor:pointer;">◀ 收起</span>
+          </div>
+          <div style="padding:4px 8px; flex:1;">
+            <div style="font-size:13px; padding:8px 10px; color:#d0d7e2; background:rgba(94,181,204,0.1); border-radius:4px; margin-bottom:2px; border-left:2px solid #5EB5CC;">📦 能力包输入解析</div>
+            <div style="font-size:13px; padding:8px 10px; color:#8a95a8; border-radius:4px; margin-bottom:2px; border-left:2px solid transparent;">⚙️ 博弈场景配置</div>
+            <div style="font-size:13px; padding:8px 10px; color:#8a95a8; border-radius:4px; margin-bottom:2px; border-left:2px solid transparent;">🗄️ 战法库管理</div>
+            <div style="font-size:13px; padding:8px 10px; color:#8a95a8; border-radius:4px; margin-bottom:2px; border-left:2px solid transparent;">🔢 CPT表管理</div>
+            <div style="font-size:13px; padding:8px 10px; color:#8a95a8; border-radius:4px; margin-bottom:2px; border-left:2px solid transparent;">⚡ 博弈模型求解</div>
+            <div style="font-size:13px; padding:8px 10px; color:#8a95a8; border-radius:4px; border-left:2px solid transparent;">📝 模型源代码</div>
+          </div>
+        </div>
+        <div style="flex:1; padding:16px;">
+          <div style="font-size:14px; color:#8a95a8;">内容区 (calc(100% - 200px))</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="mockup">
+    <div class="mockup-header">侧边栏折叠态 (64px)</div>
+    <div class="mockup-body" style="background:#1a1f2e; padding:0;">
+      <div style="display:flex; height:320px;">
+        <div style="width:64px; background:#151a28; border-right:1px solid #2a3345; display:flex; flex-direction:column; flex-shrink:0; align-items:center;">
+          <div style="padding:12px 0; border-bottom:1px solid #2a3345; width:100%; text-align:center;">
+            <span style="font-size:12px; color:#8a95a8; cursor:pointer;">▶</span>
+          </div>
+          <div style="padding:8px 0; flex:1; display:flex; flex-direction:column; gap:4px; align-items:center;">
+            <div style="width:40px; height:36px; display:flex; align-items:center; justify-content:center; font-size:16px; background:rgba(94,181,204,0.1); border-radius:4px; cursor:pointer;" title="能力包输入解析">📦</div>
+            <div style="width:40px; height:36px; display:flex; align-items:center; justify-content:center; font-size:16px; border-radius:4px; cursor:pointer;" title="博弈场景配置">⚙️</div>
+            <div style="width:40px; height:36px; display:flex; align-items:center; justify-content:center; font-size:16px; border-radius:4px; cursor:pointer;" title="战法库管理">🗄️</div>
+            <div style="width:40px; height:36px; display:flex; align-items:center; justify-content:center; font-size:16px; border-radius:4px; cursor:pointer;" title="CPT表管理">🔢</div>
+            <div style="width:40px; height:36px; display:flex; align-items:center; justify-content:center; font-size:16px; border-radius:4px; cursor:pointer;" title="博弈模型求解">⚡</div>
+            <div style="width:40px; height:36px; display:flex; align-items:center; justify-content:center; font-size:16px; border-radius:4px; cursor:pointer;" title="模型源代码">📝</div>
+          </div>
+        </div>
+        <div style="flex:1; padding:16px;">
+          <div style="font-size:14px; color:#8a95a8;">内容区大幅扩展 (calc(100% - 64px))</div>
+          <div style="font-size:12px; color:#4ade80; margin-top:8px;">✓ 表格/矩阵编辑器获得更多水平空间</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section" style="margin-top:32px;">
+  <h3>2. 页头精简</h3>
+  <p class="subtitle">减小页头高度，去除 glow 特效，释放垂直空间</p>
+</div>
+
+<div class="split">
+  <div class="mockup">
+    <div class="mockup-header">当前页头 (~64px)</div>
+    <div class="mockup-body" style="padding:0;">
+      <div style="height:64px; background:linear-gradient(135deg, #0a1628, #0d2847); border-bottom:2px solid #00d4ff; display:flex; align-items:center; padding:0 24px; box-shadow:0 2px 12px rgba(0,212,255,0.15);">
+        <span style="font-size:24px; color:#00d4ff; font-weight:700; letter-spacing:2px; text-shadow:0 0 10px rgba(0,212,255,0.3);">智能博弈模型系统 v0.1</span>
+      </div>
+      <div style="padding:12px; font-size:11px; color:#ff5252;">⚠ 64px 高度 + 24px 字号 + glow 特效 = 浪费垂直空间</div>
+    </div>
+  </div>
+
+  <div class="mockup">
+    <div class="mockup-header">优化后页头 (~44px)</div>
+    <div class="mockup-body" style="padding:0;">
+      <div style="height:44px; background:#151a28; border-bottom:1px solid #2a3345; display:flex; align-items:center; padding:0 16px;">
+        <span style="font-size:15px; color:#5EB5CC; font-weight:600; letter-spacing:0.5px;">智能博弈模型系统</span>
+        <span style="font-size:11px; color:#8a95a8; margin-left:8px;">v0.1</span>
+      </div>
+      <div style="padding:12px; font-size:11px; color:#4ade80;">✓ 44px，简洁紧凑，无眩光</div>
+    </div>
+  </div>
+</div>
+
+<div class="section" style="margin-top:32px;">
+  <h3>3. SourceCodePage 风格统一</h3>
+  <p class="subtitle">将独立的 Catppuccin 色系融入全局主题</p>
+</div>
+
+<div style="background:#1a1f2e; border-radius:8px; padding:16px; border:1px solid #2a3345;">
+  <table style="width:100%; border-collapse:collapse; font-size:13px;">
+    <thead>
+      <tr style="border-bottom:2px solid #2a3345;">
+        <th style="text-align:left; padding:6px 8px; color:#8a95a8;">元素</th>
+        <th style="text-align:left; padding:6px 8px; color:#8a95a8;">当前 (Catppuccin)</th>
+        <th style="text-align:left; padding:6px 8px; color:#8a95a8;">统一后 (全局)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr style="border-bottom:1px solid #2a3345;">
+        <td style="padding:6px 8px;">编辑器背景</td>
+        <td style="padding:6px 8px;"><span style="display:inline-block;width:10px;height:10px;background:#1e1e2e;border-radius:2px;vertical-align:middle;margin-right:4px;border:1px solid #555;"></span>#1e1e2e</td>
+        <td style="padding:6px 8px;"><span style="display:inline-block;width:10px;height:10px;background:#1a1f2e;border-radius:2px;vertical-align:middle;margin-right:4px;border:1px solid #555;"></span>#1a1f2e (--bg-base)</td>
+      </tr>
+      <tr style="border-bottom:1px solid #2a3345;">
+        <td style="padding:6px 8px;">侧边栏背景</td>
+        <td style="padding:6px 8px;"><span style="display:inline-block;width:10px;height:10px;background:#181825;border-radius:2px;vertical-align:middle;margin-right:4px;border:1px solid #555;"></span>#181825</td>
+        <td style="padding:6px 8px;"><span style="display:inline-block;width:10px;height:10px;background:#151a28;border-radius:2px;vertical-align:middle;margin-right:4px;border:1px solid #555;"></span>#151a28 (--bg-elevated)</td>
+      </tr>
+      <tr style="border-bottom:1px solid #2a3345;">
+        <td style="padding:6px 8px;">高亮色</td>
+        <td style="padding:6px 8px;"><span style="display:inline-block;width:10px;height:10px;background:#89b4fa;border-radius:2px;vertical-align:middle;margin-right:4px;"></span>#89b4fa</td>
+        <td style="padding:6px 8px;"><span style="display:inline-block;width:10px;height:10px;background:#5EB5CC;border-radius:2px;vertical-align:middle;margin-right:4px;"></span>#5EB5CC (主色)</td>
+      </tr>
+      <tr style="border-bottom:1px solid #2a3345;">
+        <td style="padding:6px 8px;">成功/文件名色</td>
+        <td style="padding:6px 8px;"><span style="display:inline-block;width:10px;height:10px;background:#a6e3a1;border-radius:2px;vertical-align:middle;margin-right:4px;"></span>#a6e3a1</td>
+        <td style="padding:6px 8px;"><span style="display:inline-block;width:10px;height:10px;background:#4ade80;border-radius:2px;vertical-align:middle;margin-right:4px;"></span>#4ade80 (--color-success)</td>
+      </tr>
+      <tr>
+        <td style="padding:6px 8px;">字号</td>
+        <td style="padding:6px 8px;">24px mono</td>
+        <td style="padding:6px 8px;">14px mono (JetBrains Mono)</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="options" style="margin-top:24px;">
+  <div class="option" data-choice="approve-layout" onclick="toggleSelect(this)">
+    <div class="letter">✓</div>
+    <div class="content">
+      <h3>认可布局方案</h3>
+      <p>可折叠侧边栏 + 精简页头 + 源码页风格统一</p>
+    </div>
+  </div>
+  <div class="option" data-choice="adjust-layout" onclick="toggleSelect(this)">
+    <div class="letter">✎</div>
+    <div class="content">
+      <h3>需要调整</h3>
+      <p>请在终端中说明需要调整的地方</p>
+    </div>
+  </div>
+</div>

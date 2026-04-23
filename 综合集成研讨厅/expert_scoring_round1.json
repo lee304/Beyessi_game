@@ -1,0 +1,1372 @@
+{
+  "source": "综合集成研讨厅",
+  "round": 1,
+  "description": "第1轮综合集成研讨厅专家组评分 - 15位领域专家联合评审",
+  "timestamp": "2026-04-02T10:00:00",
+  "tactics_updates": {
+    "aim": {
+      "description": "aim环节专家组评估",
+      "matrix_adjustments": {
+        "识别多光谱伪装": {
+          "scale": 1.0,
+          "note": "专家评估与当前值接近"
+        },
+        "激光指示引导精确打击": {
+          "scale": 1.08,
+          "note": "专家认为技术成熟度高"
+        },
+        "布设地面传感器": {
+          "scale": 1.01,
+          "note": "专家评估与当前值接近"
+        },
+        "KVB-802/T18无人机侦察": {
+          "scale": 0.98,
+          "note": "专家评估与当前值接近"
+        },
+        "金雕系列无人机异构机群": {
+          "scale": 1.01,
+          "note": "专家评估与当前值接近"
+        },
+        "中空长航时察打一体机": {
+          "scale": 0.97,
+          "note": "专家评估与当前值接近"
+        },
+        "巡飞弹蜂群区域监控": {
+          "scale": 0.98,
+          "note": "专家评估与当前值接近"
+        },
+        "GPS抗干扰": {
+          "scale": 1.01,
+          "note": "专家评估与当前值接近"
+        }
+      }
+    },
+    "assess": {
+      "description": "assess环节专家组评估",
+      "matrix_adjustments": {
+        "KVB-802/T18炮兵侦察无人机": {
+          "scale": 0.98,
+          "note": "专家评估与当前值接近"
+        },
+        "金雕系列无人机异构机群协同评估": {
+          "scale": 0.98,
+          "note": "专家评估与当前值接近"
+        },
+        "攻击-2/KVD-002查打一体无人机": {
+          "scale": 1.01,
+          "note": "专家评估与当前值接近"
+        },
+        "小型FPV/巡飞弹终端观察节点": {
+          "scale": 1.15,
+          "note": "专家认为实战效能被低估"
+        },
+        "高空无人侦察机": {
+          "scale": 1.15,
+          "note": "专家认为战术配合需加强"
+        },
+        "高分辨视频卫星(低轨)": {
+          "scale": 1.01,
+          "note": "专家评估与当前值接近"
+        },
+        "多光谱卫星毁伤识别": {
+          "scale": 0.98,
+          "note": "专家评估与当前值接近"
+        },
+        "武器命中后爆炸威力回传模型": {
+          "scale": 1.05,
+          "note": "专家评估与当前值接近"
+        },
+        "SAR卫星/无人机成像": {
+          "scale": 1.03,
+          "note": "专家评估与当前值接近"
+        },
+        "前沿特战侦察员(SOF)": {
+          "scale": 0.98,
+          "note": "专家评估与当前值接近"
+        },
+        "埋伏情报员": {
+          "scale": 0.98,
+          "note": "专家评估与当前值接近"
+        },
+        "技侦手段印证评估(COMINT)": {
+          "scale": 1.01,
+          "note": "专家评估与当前值接近"
+        },
+        "巡飞弹自身末制导回传": {
+          "scale": 0.8,
+          "note": "专家认为战术配合需加强"
+        },
+        "综合毁伤评估模型": {
+          "scale": 1.01,
+          "note": "专家评估与当前值接近"
+        }
+      }
+    },
+    "discover": {
+      "description": "discover环节专家组评估",
+      "matrix_adjustments": {
+        "KVB-802/T18无人机侦察": {
+          "scale": 0.88,
+          "note": "专家认为实战效能被低估"
+        },
+        "金雕光电型无人机侦察": {
+          "scale": 1.03,
+          "note": "专家评估与当前值接近"
+        },
+        "金雕SAR型无人机侦察": {
+          "scale": 1.02,
+          "note": "专家评估与当前值接近"
+        },
+        "特战/情报小组直前侦察": {
+          "scale": 0.99,
+          "note": "专家评估与当前值接近"
+        },
+        "热源锁定可疑区域": {
+          "scale": 1.0,
+          "note": "专家评估与当前值接近"
+        },
+        "GPS电磁干扰": {
+          "scale": 0.8,
+          "note": "专家认为实战效能被低估"
+        },
+        "巡飞弹蜂群": {
+          "scale": 0.97,
+          "note": "专家评估与当前值接近"
+        },
+        "攻击-2/KVD-002察打无人机": {
+          "scale": 0.97,
+          "note": "专家评估与当前值接近"
+        },
+        "无侦-7高空无人侦察机": {
+          "scale": 1.05,
+          "note": "专家评估与当前值接近"
+        },
+        "布设传感器网络": {
+          "scale": 0.88,
+          "note": "专家认为装备可靠性存疑"
+        },
+        "BZK-005高空远程无人侦察机": {
+          "scale": 0.97,
+          "note": "专家评估与当前值接近"
+        },
+        "尖兵系列技术侦察卫星": {
+          "scale": 1.03,
+          "note": "专家评估与当前值接近"
+        },
+        "攻击-11隐身无人机": {
+          "scale": 1.22,
+          "note": "专家认为装备可靠性存疑"
+        },
+        "监控关键基础设施与物流": {
+          "scale": 0.8,
+          "note": "专家认为技术成熟度高"
+        },
+        "启用合成孔径雷达(SAR)卫星": {
+          "scale": 1.03,
+          "note": "专家评估与当前值接近"
+        }
+      }
+    },
+    "engage_attack": {
+      "description": "engage_attack环节专家组评估",
+      "matrix_adjustments": {
+        "长航时察打一体机": {
+          "scale": 0.97,
+          "note": "专家评估与当前值接近"
+        },
+        "特战FPV精准猎杀": {
+          "scale": 1.03,
+          "note": "专家评估与当前值接近"
+        },
+        "歼16空地打击": {
+          "scale": 0.97,
+          "note": "专家评估与当前值接近"
+        },
+        "巡飞弹蜂群区域封锁": {
+          "scale": 1.08,
+          "note": "专家认为战术配合需加强"
+        },
+        "远程精确打击补给线": {
+          "scale": 0.98,
+          "note": "专家评估与当前值接近"
+        },
+        "高超音速导弹点穴打击": {
+          "scale": 1.01,
+          "note": "专家评估与当前值接近"
+        },
+        "无人机蜂群猎杀": {
+          "scale": 0.98,
+          "note": "专家评估与当前值接近"
+        },
+        "常导覆盖打击": {
+          "scale": 1.08,
+          "note": "专家经验判断协同增益明显"
+        },
+        "远箱火应召打击": {
+          "scale": 1.08,
+          "note": "专家认为实战效能被低估"
+        },
+        "舰炮遮断封锁": {
+          "scale": 0.99,
+          "note": "专家评估与当前值接近"
+        },
+        "诱饵目标消耗敌弹": {
+          "scale": 1.0,
+          "note": "专家评估与当前值接近"
+        },
+        "智能雷场阻滞机动": {
+          "scale": 1.03,
+          "note": "专家评估与当前值接近"
+        },
+        "北斗欺骗": {
+          "scale": 1.01,
+          "note": "专家评估与当前值接近"
+        },
+        "兵种协同清剿": {
+          "scale": 1.08,
+          "note": "专家认为训练不足影响效能"
+        }
+      }
+    },
+    "engage_defend": {
+      "description": "engage_defend环节专家组评估",
+      "matrix_adjustments": {
+        "地空导弹中段拦截": {
+          "scale": 0.99,
+          "note": "专家评估与当前值接近"
+        },
+        "舰空导弹中段拦截": {
+          "scale": 0.8,
+          "note": "专家经验判断协同增益明显"
+        },
+        "野战末端拦截": {
+          "scale": 0.8,
+          "note": "专家认为实战效能被低估"
+        },
+        "阻塞式GPS干扰": {
+          "scale": 0.92,
+          "note": "专家经验判断协同增益明显"
+        },
+        "诱骗式GPS干扰": {
+          "scale": 0.92,
+          "note": "专家认为实战效能被低估"
+        },
+        "高能微波照射失能": {
+          "scale": 1.02,
+          "note": "专家评估与当前值接近"
+        },
+        "舰载高能激光武器末端照射拦截": {
+          "scale": 0.98,
+          "note": "专家评估与当前值接近"
+        }
+      }
+    },
+    "locate": {
+      "description": "locate环节专家组评估",
+      "matrix_adjustments": {
+        "反炮兵雷达": {
+          "scale": 1.0,
+          "note": "专家评估与当前值接近"
+        },
+        "特战侦察": {
+          "scale": 1.01,
+          "note": "专家评估与当前值接近"
+        },
+        "金雕系列无人机": {
+          "scale": 1.03,
+          "note": "专家评估与当前值接近"
+        },
+        "技侦电台定位": {
+          "scale": 0.92,
+          "note": "专家认为训练不足影响效能"
+        },
+        "特战便携侦察设备": {
+          "scale": 0.99,
+          "note": "专家评估与当前值接近"
+        },
+        "KVB-802/T18无人机侦察": {
+          "scale": 0.98,
+          "note": "专家评估与当前值接近"
+        },
+        "巡飞弹区域封锁与猎歼": {
+          "scale": 1.0,
+          "note": "专家评估与当前值接近"
+        },
+        "机动式精密测向": {
+          "scale": 1.22,
+          "note": "专家认为技术成熟度高"
+        },
+        "多光谱卫星识别": {
+          "scale": 1.05,
+          "note": "专家评估与当前值接近"
+        },
+        "电子战飞机干扰压制": {
+          "scale": 1.03,
+          "note": "专家评估与当前值接近"
+        },
+        "多光谱卫星侦察": {
+          "scale": 1.01,
+          "note": "专家评估与当前值接近"
+        },
+        "GPS欺骗诱饵": {
+          "scale": 1.0,
+          "note": "专家评估与当前值接近"
+        },
+        "电磁信号无源定位": {
+          "scale": 1.0,
+          "note": "专家评估与当前值接近"
+        },
+        "布设传感器网络": {
+          "scale": 1.01,
+          "note": "专家评估与当前值接近"
+        }
+      }
+    },
+    "track": {
+      "description": "track环节专家组评估",
+      "matrix_adjustments": {
+        "天基视频卫星全域监控": {
+          "scale": 0.99,
+          "note": "专家评估与当前值接近"
+        },
+        "KVB-802/T18快速补盲侦察": {
+          "scale": 0.92,
+          "note": "专家认为实战效能被低估"
+        },
+        "金雕系列低空巡弋瞰制": {
+          "scale": 1.22,
+          "note": "专家认为战术配合需加强"
+        },
+        "SAR穿透伪装锁定": {
+          "scale": 0.88,
+          "note": "专家认为装备可靠性存疑"
+        },
+        "雷达节点封锁": {
+          "scale": 1.02,
+          "note": "专家评估与当前值接近"
+        },
+        "巡飞弹蜂群区域围控": {
+          "scale": 1.08,
+          "note": "专家认为战术配合需加强"
+        },
+        "广域巡逻": {
+          "scale": 0.98,
+          "note": "专家评估与当前值接近"
+        },
+        "城市与丛林环境清剿": {
+          "scale": 0.98,
+          "note": "专家评估与当前值接近"
+        },
+        "网电一体攻击": {
+          "scale": 1.02,
+          "note": "专家评估与当前值接近"
+        },
+        "关键通道节点封锁": {
+          "scale": 1.02,
+          "note": "专家评估与当前值接近"
+        },
+        "特种部队直前侦察渗透": {
+          "scale": 1.02,
+          "note": "专家评估与当前值接近"
+        },
+        "多军种数据链融合": {
+          "scale": 1.04,
+          "note": "专家评估与当前值接近"
+        },
+        "星链信号模拟诱捕": {
+          "scale": 1.0,
+          "note": "专家评估与当前值接近"
+        }
+      }
+    }
+  },
+  "cpt_updates": {
+    "engage_attack->assess": {
+      "description": "engage_attack→assess专家组关联度评估",
+      "adjustments": {
+        "智能雷场阻滞机动→技侦手段印证评估(COMINT)": {
+          "new_value": 0.1923,
+          "old_reference": 0.2
+        },
+        "智能雷场阻滞机动→高空无人侦察机": {
+          "new_value": 0.0574,
+          "old_reference": 0.12
+        },
+        "兵种协同清剿→多光谱卫星毁伤识别": {
+          "new_value": 0.2415,
+          "old_reference": 0.18
+        },
+        "长航时察打一体机→金雕系列无人机异构机群协同评估": {
+          "new_value": 0.1581,
+          "old_reference": 0.12
+        },
+        "长航时察打一体机→巡飞弹自身末制导回传": {
+          "new_value": 0.2265,
+          "old_reference": 0.19
+        },
+        "远箱火应召打击→小型FPV/巡飞弹终端观察节点": {
+          "new_value": 0.1158,
+          "old_reference": 0.08
+        },
+        "歼16空地打击→埋伏情报员": {
+          "new_value": 0.0595,
+          "old_reference": 0.08
+        },
+        "舰炮遮断封锁→KVB-802/T18炮兵侦察无人机": {
+          "new_value": 0.1937,
+          "old_reference": 0.1
+        },
+        "常导覆盖打击→高分辨视频卫星(低轨)": {
+          "new_value": 0.1473,
+          "old_reference": 0.15
+        },
+        "舰炮遮断封锁→埋伏情报员": {
+          "new_value": 0.1606,
+          "old_reference": 0.15
+        },
+        "特战FPV精准猎杀→高分辨视频卫星(低轨)": {
+          "new_value": 0.0736,
+          "old_reference": 0.09
+        },
+        "常导覆盖打击→巡飞弹自身末制导回传": {
+          "new_value": 0.1357,
+          "old_reference": 0.1
+        },
+        "兵种协同清剿→埋伏情报员": {
+          "new_value": 0.1258,
+          "old_reference": 0.16
+        },
+        "歼16空地打击→KVB-802/T18炮兵侦察无人机": {
+          "new_value": 0.2134,
+          "old_reference": 0.15
+        },
+        "长航时察打一体机→SAR卫星/无人机成像": {
+          "new_value": 0.2189,
+          "old_reference": 0.13
+        },
+        "无人机蜂群猎杀→巡飞弹自身末制导回传": {
+          "new_value": 0.3621,
+          "old_reference": 0.38
+        },
+        "歼16空地打击→高空无人侦察机": {
+          "new_value": 0.1062,
+          "old_reference": 0.16
+        },
+        "长航时察打一体机→前沿特战侦察员(SOF)": {
+          "new_value": 0.0877,
+          "old_reference": 0.12
+        },
+        "智能雷场阻滞机动→前沿特战侦察员(SOF)": {
+          "new_value": 0.1819,
+          "old_reference": 0.09
+        },
+        "远程精确打击补给线→埋伏情报员": {
+          "new_value": 0.1026,
+          "old_reference": 0.13
+        },
+        "诱饵目标消耗敌弹→综合毁伤评估模型": {
+          "new_value": 0.1087,
+          "old_reference": 0.1
+        },
+        "远程精确打击补给线→前沿特战侦察员(SOF)": {
+          "new_value": 0.2253,
+          "old_reference": 0.18
+        },
+        "智能雷场阻滞机动→SAR卫星/无人机成像": {
+          "new_value": 0.1069,
+          "old_reference": 0.17
+        },
+        "巡飞弹蜂群区域封锁→攻击-2/KVD-002查打一体无人机": {
+          "new_value": 0.6058,
+          "old_reference": 0.58
+        },
+        "舰炮遮断封锁→巡飞弹自身末制导回传": {
+          "new_value": 0.0822,
+          "old_reference": 0.15
+        },
+        "特战FPV精准猎杀→SAR卫星/无人机成像": {
+          "new_value": 0.4021,
+          "old_reference": 0.43
+        },
+        "特战FPV精准猎杀→小型FPV/巡飞弹终端观察节点": {
+          "new_value": 0.9937,
+          "old_reference": 0.9
+        },
+        "长航时察打一体机→技侦手段印证评估(COMINT)": {
+          "new_value": 0.2137,
+          "old_reference": 0.13
+        },
+        "诱饵目标消耗敌弹→KVB-802/T18炮兵侦察无人机": {
+          "new_value": 0.1348,
+          "old_reference": 0.11
+        },
+        "常导覆盖打击→金雕系列无人机异构机群协同评估": {
+          "new_value": 0.1678,
+          "old_reference": 0.17
+        },
+        "舰炮遮断封锁→高空无人侦察机": {
+          "new_value": 0.1145,
+          "old_reference": 0.1
+        },
+        "特战FPV精准猎杀→高空无人侦察机": {
+          "new_value": 0.076,
+          "old_reference": 0.08
+        },
+        "巡飞弹蜂群区域封锁→小型FPV/巡飞弹终端观察节点": {
+          "new_value": 0.872,
+          "old_reference": 0.88
+        },
+        "远箱火应召打击→技侦手段印证评估(COMINT)": {
+          "new_value": 0.1378,
+          "old_reference": 0.07
+        },
+        "巡飞弹蜂群区域封锁→埋伏情报员": {
+          "new_value": 0.0884,
+          "old_reference": 0.15
+        },
+        "北斗欺骗→小型FPV/巡飞弹终端观察节点": {
+          "new_value": 0.0993,
+          "old_reference": 0.1
+        },
+        "诱饵目标消耗敌弹→高分辨视频卫星(低轨)": {
+          "new_value": 0.1951,
+          "old_reference": 0.12
+        },
+        "高超音速导弹点穴打击→巡飞弹自身末制导回传": {
+          "new_value": 0.114,
+          "old_reference": 0.13
+        },
+        "高超音速导弹点穴打击→综合毁伤评估模型": {
+          "new_value": 0.0982,
+          "old_reference": 0.09
+        },
+        "远箱火应召打击→SAR卫星/无人机成像": {
+          "new_value": 0.0889,
+          "old_reference": 0.1
+        },
+        "远程精确打击补给线→攻击-2/KVD-002查打一体无人机": {
+          "new_value": 0.0705,
+          "old_reference": 0.12
+        },
+        "巡飞弹蜂群区域封锁→多光谱卫星毁伤识别": {
+          "new_value": 0.0999,
+          "old_reference": 0.11
+        },
+        "远箱火应召打击→巡飞弹自身末制导回传": {
+          "new_value": 0.1498,
+          "old_reference": 0.13
+        },
+        "诱饵目标消耗敌弹→武器命中后爆炸威力回传模型": {
+          "new_value": 0.2001,
+          "old_reference": 0.17
+        },
+        "常导覆盖打击→综合毁伤评估模型": {
+          "new_value": 0.787,
+          "old_reference": 0.82
+        },
+        "诱饵目标消耗敌弹→高空无人侦察机": {
+          "new_value": 0.2441,
+          "old_reference": 0.15
+        },
+        "常导覆盖打击→KVB-802/T18炮兵侦察无人机": {
+          "new_value": 0.0749,
+          "old_reference": 0.1
+        },
+        "诱饵目标消耗敌弹→攻击-2/KVD-002查打一体无人机": {
+          "new_value": 0.0512,
+          "old_reference": 0.08
+        },
+        "巡飞弹蜂群区域封锁→SAR卫星/无人机成像": {
+          "new_value": 0.442,
+          "old_reference": 0.43
+        }
+      }
+    },
+    "engage_defend->assess": {
+      "description": "engage_defend→assess专家组关联度评估",
+      "adjustments": {
+        "诱骗式GPS干扰→KVB-802/T18炮兵侦察无人机": {
+          "new_value": 0.0918,
+          "old_reference": 0.11
+        },
+        "舰载高能激光武器末端照射拦截→小型FPV/巡飞弹终端观察节点": {
+          "new_value": 0.1606,
+          "old_reference": 0.07
+        },
+        "高能微波照射失能→攻击-2/KVD-002查打一体无人机": {
+          "new_value": 0.2389,
+          "old_reference": 0.16
+        },
+        "地空导弹中段拦截→攻击-2/KVD-002查打一体无人机": {
+          "new_value": 0.1294,
+          "old_reference": 0.09
+        },
+        "高能微波照射失能→小型FPV/巡飞弹终端观察节点": {
+          "new_value": 0.1691,
+          "old_reference": 0.11
+        },
+        "地空导弹中段拦截→前沿特战侦察员(SOF)": {
+          "new_value": 0.1046,
+          "old_reference": 0.16
+        },
+        "阻塞式GPS干扰→武器命中后爆炸威力回传模型": {
+          "new_value": 0.0492,
+          "old_reference": 0.07
+        },
+        "阻塞式GPS干扰→KVB-802/T18炮兵侦察无人机": {
+          "new_value": 0.1655,
+          "old_reference": 0.12
+        },
+        "阻塞式GPS干扰→高分辨视频卫星(低轨)": {
+          "new_value": 0.0952,
+          "old_reference": 0.09
+        },
+        "舰载高能激光武器末端照射拦截→KVB-802/T18炮兵侦察无人机": {
+          "new_value": 0.01,
+          "old_reference": 0.06
+        },
+        "野战末端拦截→多光谱卫星毁伤识别": {
+          "new_value": 0.1439,
+          "old_reference": 0.11
+        },
+        "高能微波照射失能→多光谱卫星毁伤识别": {
+          "new_value": 0.7117,
+          "old_reference": 0.75
+        },
+        "舰空导弹中段拦截→KVB-802/T18炮兵侦察无人机": {
+          "new_value": 0.1595,
+          "old_reference": 0.11
+        },
+        "阻塞式GPS干扰→攻击-2/KVD-002查打一体无人机": {
+          "new_value": 0.1755,
+          "old_reference": 0.15
+        },
+        "阻塞式GPS干扰→小型FPV/巡飞弹终端观察节点": {
+          "new_value": 0.179,
+          "old_reference": 0.09
+        },
+        "舰空导弹中段拦截→高空无人侦察机": {
+          "new_value": 0.2677,
+          "old_reference": 0.18
+        },
+        "舰空导弹中段拦截→金雕系列无人机异构机群协同评估": {
+          "new_value": 0.0693,
+          "old_reference": 0.13
+        },
+        "诱骗式GPS干扰→金雕系列无人机异构机群协同评估": {
+          "new_value": 0.2395,
+          "old_reference": 0.14
+        },
+        "高能微波照射失能→巡飞弹自身末制导回传": {
+          "new_value": 0.2433,
+          "old_reference": 0.16
+        },
+        "舰空导弹中段拦截→武器命中后爆炸威力回传模型": {
+          "new_value": 0.0863,
+          "old_reference": 0.15
+        },
+        "地空导弹中段拦截→多光谱卫星毁伤识别": {
+          "new_value": 0.0405,
+          "old_reference": 0.11
+        },
+        "诱骗式GPS干扰→武器命中后爆炸威力回传模型": {
+          "new_value": 0.0645,
+          "old_reference": 0.08
+        },
+        "舰载高能激光武器末端照射拦截→前沿特战侦察员(SOF)": {
+          "new_value": 0.1342,
+          "old_reference": 0.13
+        },
+        "野战末端拦截→前沿特战侦察员(SOF)": {
+          "new_value": 0.073,
+          "old_reference": 0.08
+        }
+      }
+    },
+    "discover->locate": {
+      "description": "discover→locate专家组关联度评估",
+      "adjustments": {
+        "金雕光电型无人机侦察→KVB-802/T18无人机侦察": {
+          "new_value": 0.6494,
+          "old_reference": 0.67
+        },
+        "特战/情报小组直前侦察→机动式精密测向": {
+          "new_value": 0.1258,
+          "old_reference": 0.12
+        },
+        "布设传感器网络→特战便携侦察设备": {
+          "new_value": 0.103,
+          "old_reference": 0.05
+        },
+        "巡飞弹蜂群→多光谱卫星识别": {
+          "new_value": 0.1312,
+          "old_reference": 0.17
+        },
+        "布设传感器网络→巡飞弹区域封锁与猎歼": {
+          "new_value": 0.2239,
+          "old_reference": 0.16
+        },
+        "热源锁定可疑区域→技侦电台定位": {
+          "new_value": 0.0679,
+          "old_reference": 0.14
+        },
+        "BZK-005高空远程无人侦察机→电子战飞机干扰压制": {
+          "new_value": 0.2542,
+          "old_reference": 0.16
+        },
+        "攻击-11隐身无人机→GPS欺骗诱饵": {
+          "new_value": 0.1803,
+          "old_reference": 0.16
+        },
+        "KVB-802/T18无人机侦察→多光谱卫星识别": {
+          "new_value": 0.1292,
+          "old_reference": 0.07
+        },
+        "攻击-11隐身无人机→特战侦察": {
+          "new_value": 0.1881,
+          "old_reference": 0.16
+        },
+        "启用合成孔径雷达(SAR)卫星→特战便携侦察设备": {
+          "new_value": 0.1528,
+          "old_reference": 0.08
+        },
+        "BZK-005高空远程无人侦察机→机动式精密测向": {
+          "new_value": 0.0562,
+          "old_reference": 0.06
+        },
+        "监控关键基础设施与物流→特战侦察": {
+          "new_value": 0.0364,
+          "old_reference": 0.1
+        },
+        "监控关键基础设施与物流→金雕系列无人机": {
+          "new_value": 0.1371,
+          "old_reference": 0.18
+        },
+        "特战/情报小组直前侦察→反炮兵雷达": {
+          "new_value": 0.2343,
+          "old_reference": 0.18
+        },
+        "特战/情报小组直前侦察→技侦电台定位": {
+          "new_value": 0.2271,
+          "old_reference": 0.13
+        },
+        "BZK-005高空远程无人侦察机→技侦电台定位": {
+          "new_value": 0.1411,
+          "old_reference": 0.18
+        },
+        "特战/情报小组直前侦察→电磁信号无源定位": {
+          "new_value": 0.1376,
+          "old_reference": 0.13
+        },
+        "GPS电磁干扰→特战侦察": {
+          "new_value": 0.1905,
+          "old_reference": 0.13
+        },
+        "巡飞弹蜂群→KVB-802/T18无人机侦察": {
+          "new_value": 0.6849,
+          "old_reference": 0.71
+        },
+        "GPS电磁干扰→机动式精密测向": {
+          "new_value": 0.5024,
+          "old_reference": 0.54
+        },
+        "KVB-802/T18无人机侦察→布设传感器网络": {
+          "new_value": 0.1976,
+          "old_reference": 0.14
+        },
+        "布设传感器网络→布设传感器网络": {
+          "new_value": 0.941,
+          "old_reference": 1.0
+        },
+        "布设传感器网络→GPS欺骗诱饵": {
+          "new_value": 0.05,
+          "old_reference": 0.07
+        },
+        "金雕光电型无人机侦察→多光谱卫星识别": {
+          "new_value": 0.417,
+          "old_reference": 0.39
+        },
+        "布设传感器网络→机动式精密测向": {
+          "new_value": 0.1794,
+          "old_reference": 0.17
+        },
+        "特战/情报小组直前侦察→巡飞弹区域封锁与猎歼": {
+          "new_value": 0.2708,
+          "old_reference": 0.18
+        },
+        "巡飞弹蜂群→电子战飞机干扰压制": {
+          "new_value": 0.1671,
+          "old_reference": 0.16
+        },
+        "尖兵系列技术侦察卫星→电子战飞机干扰压制": {
+          "new_value": 0.1536,
+          "old_reference": 0.16
+        },
+        "无侦-7高空无人侦察机→技侦电台定位": {
+          "new_value": 0.1137,
+          "old_reference": 0.16
+        },
+        "攻击-11隐身无人机→反炮兵雷达": {
+          "new_value": 0.2269,
+          "old_reference": 0.16
+        },
+        "无侦-7高空无人侦察机→多光谱卫星侦察": {
+          "new_value": 0.019,
+          "old_reference": 0.09
+        },
+        "热源锁定可疑区域→巡飞弹区域封锁与猎歼": {
+          "new_value": 0.4129,
+          "old_reference": 0.49
+        },
+        "金雕SAR型无人机侦察→特战侦察": {
+          "new_value": 0.1058,
+          "old_reference": 0.12
+        },
+        "监控关键基础设施与物流→KVB-802/T18无人机侦察": {
+          "new_value": 0.1249,
+          "old_reference": 0.06
+        },
+        "攻击-11隐身无人机→多光谱卫星侦察": {
+          "new_value": 0.0558,
+          "old_reference": 0.09
+        },
+        "无侦-7高空无人侦察机→金雕系列无人机": {
+          "new_value": 0.7442,
+          "old_reference": 0.74
+        },
+        "攻击-2/KVD-002察打无人机→反炮兵雷达": {
+          "new_value": 0.0764,
+          "old_reference": 0.14
+        },
+        "攻击-2/KVD-002察打无人机→机动式精密测向": {
+          "new_value": 0.1104,
+          "old_reference": 0.14
+        },
+        "BZK-005高空远程无人侦察机→GPS欺骗诱饵": {
+          "new_value": 0.2191,
+          "old_reference": 0.13
+        },
+        "无侦-7高空无人侦察机→巡飞弹区域封锁与猎歼": {
+          "new_value": 0.7547,
+          "old_reference": 0.68
+        },
+        "金雕光电型无人机侦察→多光谱卫星侦察": {
+          "new_value": 0.2973,
+          "old_reference": 0.36
+        },
+        "巡飞弹蜂群→多光谱卫星侦察": {
+          "new_value": 0.252,
+          "old_reference": 0.16
+        },
+        "特战/情报小组直前侦察→特战侦察": {
+          "new_value": 0.9243,
+          "old_reference": 0.92
+        },
+        "金雕SAR型无人机侦察→技侦电台定位": {
+          "new_value": 0.1444,
+          "old_reference": 0.2
+        },
+        "攻击-11隐身无人机→布设传感器网络": {
+          "new_value": 0.0761,
+          "old_reference": 0.09
+        },
+        "布设传感器网络→特战侦察": {
+          "new_value": 0.2431,
+          "old_reference": 0.15
+        },
+        "启用合成孔径雷达(SAR)卫星→多光谱卫星识别": {
+          "new_value": 0.753,
+          "old_reference": 0.8
+        },
+        "GPS电磁干扰→金雕系列无人机": {
+          "new_value": 0.1872,
+          "old_reference": 0.13
+        },
+        "布设传感器网络→技侦电台定位": {
+          "new_value": 0.2185,
+          "old_reference": 0.13
+        },
+        "GPS电磁干扰→多光谱卫星侦察": {
+          "new_value": 0.1847,
+          "old_reference": 0.1
+        },
+        "热源锁定可疑区域→GPS欺骗诱饵": {
+          "new_value": 0.136,
+          "old_reference": 0.08
+        }
+      }
+    },
+    "locate->track": {
+      "description": "locate→track专家组关联度评估",
+      "adjustments": {
+        "金雕系列无人机→SAR穿透伪装锁定": {
+          "new_value": 0.0954,
+          "old_reference": 0.12
+        },
+        "布设传感器网络→网电一体攻击": {
+          "new_value": 0.0297,
+          "old_reference": 0.09
+        },
+        "机动式精密测向→SAR穿透伪装锁定": {
+          "new_value": 0.0895,
+          "old_reference": 0.12
+        },
+        "多光谱卫星侦察→SAR穿透伪装锁定": {
+          "new_value": 0.4432,
+          "old_reference": 0.5
+        },
+        "KVB-802/T18无人机侦察→天基视频卫星全域监控": {
+          "new_value": 0.1728,
+          "old_reference": 0.13
+        },
+        "反炮兵雷达→SAR穿透伪装锁定": {
+          "new_value": 0.1049,
+          "old_reference": 0.09
+        },
+        "技侦电台定位→KVB-802/T18快速补盲侦察": {
+          "new_value": 0.2193,
+          "old_reference": 0.16
+        },
+        "KVB-802/T18无人机侦察→关键通道节点封锁": {
+          "new_value": 0.156,
+          "old_reference": 0.09
+        },
+        "KVB-802/T18无人机侦察→SAR穿透伪装锁定": {
+          "new_value": 0.1477,
+          "old_reference": 0.1
+        },
+        "多光谱卫星识别→关键通道节点封锁": {
+          "new_value": 0.1486,
+          "old_reference": 0.12
+        },
+        "特战便携侦察设备→巡飞弹蜂群区域围控": {
+          "new_value": 0.104,
+          "old_reference": 0.09
+        },
+        "多光谱卫星识别→KVB-802/T18快速补盲侦察": {
+          "new_value": 0.1187,
+          "old_reference": 0.06
+        },
+        "特战便携侦察设备→星链信号模拟诱捕": {
+          "new_value": 0.1277,
+          "old_reference": 0.13
+        },
+        "巡飞弹区域封锁与猎歼→关键通道节点封锁": {
+          "new_value": 0.3685,
+          "old_reference": 0.38
+        },
+        "技侦电台定位→巡飞弹蜂群区域围控": {
+          "new_value": 0.1315,
+          "old_reference": 0.14
+        },
+        "电磁信号无源定位→特种部队直前侦察渗透": {
+          "new_value": 0.0645,
+          "old_reference": 0.14
+        },
+        "反炮兵雷达→KVB-802/T18快速补盲侦察": {
+          "new_value": 0.1176,
+          "old_reference": 0.16
+        },
+        "多光谱卫星侦察→星链信号模拟诱捕": {
+          "new_value": 0.102,
+          "old_reference": 0.07
+        },
+        "电子战飞机干扰压制→广域巡逻": {
+          "new_value": 0.1507,
+          "old_reference": 0.16
+        },
+        "技侦电台定位→网电一体攻击": {
+          "new_value": 0.1268,
+          "old_reference": 0.13
+        },
+        "反炮兵雷达→网电一体攻击": {
+          "new_value": 0.6772,
+          "old_reference": 0.74
+        },
+        "反炮兵雷达→城市与丛林环境清剿": {
+          "new_value": 0.1376,
+          "old_reference": 0.19
+        },
+        "多光谱卫星识别→城市与丛林环境清剿": {
+          "new_value": 0.2175,
+          "old_reference": 0.14
+        },
+        "机动式精密测向→城市与丛林环境清剿": {
+          "new_value": 0.1541,
+          "old_reference": 0.09
+        },
+        "特战便携侦察设备→金雕系列低空巡弋瞰制": {
+          "new_value": 0.1545,
+          "old_reference": 0.17
+        },
+        "机动式精密测向→特种部队直前侦察渗透": {
+          "new_value": 0.1648,
+          "old_reference": 0.08
+        },
+        "金雕系列无人机→城市与丛林环境清剿": {
+          "new_value": 0.1129,
+          "old_reference": 0.09
+        },
+        "金雕系列无人机→巡飞弹蜂群区域围控": {
+          "new_value": 0.7348,
+          "old_reference": 0.68
+        },
+        "巡飞弹区域封锁与猎歼→KVB-802/T18快速补盲侦察": {
+          "new_value": 0.5076,
+          "old_reference": 0.56
+        },
+        "金雕系列无人机→KVB-802/T18快速补盲侦察": {
+          "new_value": 0.9822,
+          "old_reference": 0.89
+        },
+        "巡飞弹区域封锁与猎歼→网电一体攻击": {
+          "new_value": 0.1215,
+          "old_reference": 0.12
+        },
+        "GPS欺骗诱饵→特种部队直前侦察渗透": {
+          "new_value": 0.1048,
+          "old_reference": 0.16
+        },
+        "特战便携侦察设备→SAR穿透伪装锁定": {
+          "new_value": 0.112,
+          "old_reference": 0.18
+        },
+        "电子战飞机干扰压制→金雕系列低空巡弋瞰制": {
+          "new_value": 0.0314,
+          "old_reference": 0.1
+        },
+        "特战便携侦察设备→多军种数据链融合": {
+          "new_value": 0.01,
+          "old_reference": 0.07
+        },
+        "多光谱卫星侦察→关键通道节点封锁": {
+          "new_value": 0.1798,
+          "old_reference": 0.12
+        },
+        "KVB-802/T18无人机侦察→雷达节点封锁": {
+          "new_value": 0.153,
+          "old_reference": 0.09
+        },
+        "机动式精密测向→关键通道节点封锁": {
+          "new_value": 0.0983,
+          "old_reference": 0.13
+        },
+        "金雕系列无人机→天基视频卫星全域监控": {
+          "new_value": 0.1131,
+          "old_reference": 0.14
+        },
+        "金雕系列无人机→广域巡逻": {
+          "new_value": 0.2442,
+          "old_reference": 0.16
+        },
+        "反炮兵雷达→广域巡逻": {
+          "new_value": 0.1118,
+          "old_reference": 0.15
+        },
+        "布设传感器网络→星链信号模拟诱捕": {
+          "new_value": 0.1321,
+          "old_reference": 0.05
+        },
+        "多光谱卫星侦察→KVB-802/T18快速补盲侦察": {
+          "new_value": 0.1582,
+          "old_reference": 0.09
+        },
+        "电磁信号无源定位→雷达节点封锁": {
+          "new_value": 0.4637,
+          "old_reference": 0.47
+        },
+        "金雕系列无人机→关键通道节点封锁": {
+          "new_value": 0.0923,
+          "old_reference": 0.09
+        }
+      }
+    },
+    "aim->engage_attack": {
+      "description": "aim→engage_attack专家组关联度评估",
+      "adjustments": {
+        "KVB-802/T18无人机侦察→舰炮遮断封锁": {
+          "new_value": 0.01,
+          "old_reference": 0.08
+        },
+        "布设地面传感器→远程精确打击补给线": {
+          "new_value": 0.1643,
+          "old_reference": 0.12
+        },
+        "KVB-802/T18无人机侦察→远程精确打击补给线": {
+          "new_value": 0.0303,
+          "old_reference": 0.06
+        },
+        "巡飞弹蜂群区域监控→无人机蜂群猎杀": {
+          "new_value": 0.8154,
+          "old_reference": 0.88
+        },
+        "巡飞弹蜂群区域监控→歼16空地打击": {
+          "new_value": 0.1365,
+          "old_reference": 0.18
+        },
+        "识别多光谱伪装→高超音速导弹点穴打击": {
+          "new_value": 0.2189,
+          "old_reference": 0.14
+        },
+        "激光指示引导精确打击→特战FPV精准猎杀": {
+          "new_value": 0.4921,
+          "old_reference": 0.41
+        },
+        "布设地面传感器→特战FPV精准猎杀": {
+          "new_value": 0.1395,
+          "old_reference": 0.13
+        },
+        "布设地面传感器→智能雷场阻滞机动": {
+          "new_value": 0.1557,
+          "old_reference": 0.15
+        },
+        "识别多光谱伪装→常导覆盖打击": {
+          "new_value": 0.1044,
+          "old_reference": 0.06
+        },
+        "金雕系列无人机异构机群→智能雷场阻滞机动": {
+          "new_value": 0.0618,
+          "old_reference": 0.08
+        },
+        "中空长航时察打一体机→舰炮遮断封锁": {
+          "new_value": 0.0993,
+          "old_reference": 0.11
+        },
+        "识别多光谱伪装→北斗欺骗": {
+          "new_value": 0.1105,
+          "old_reference": 0.05
+        },
+        "布设地面传感器→诱饵目标消耗敌弹": {
+          "new_value": 0.22,
+          "old_reference": 0.18
+        },
+        "布设地面传感器→舰炮遮断封锁": {
+          "new_value": 0.2098,
+          "old_reference": 0.13
+        },
+        "GPS抗干扰→特战FPV精准猎杀": {
+          "new_value": 0.1826,
+          "old_reference": 0.16
+        },
+        "金雕系列无人机异构机群→长航时察打一体机": {
+          "new_value": 0.1687,
+          "old_reference": 0.1
+        },
+        "KVB-802/T18无人机侦察→兵种协同清剿": {
+          "new_value": 0.2203,
+          "old_reference": 0.15
+        },
+        "激光指示引导精确打击→兵种协同清剿": {
+          "new_value": 0.0527,
+          "old_reference": 0.09
+        },
+        "巡飞弹蜂群区域监控→诱饵目标消耗敌弹": {
+          "new_value": 0.1253,
+          "old_reference": 0.09
+        },
+        "布设地面传感器→北斗欺骗": {
+          "new_value": 0.16,
+          "old_reference": 0.14
+        },
+        "识别多光谱伪装→舰炮遮断封锁": {
+          "new_value": 0.01,
+          "old_reference": 0.05
+        },
+        "识别多光谱伪装→巡飞弹蜂群区域封锁": {
+          "new_value": 0.0396,
+          "old_reference": 0.08
+        },
+        "布设地面传感器→远箱火应召打击": {
+          "new_value": 0.1504,
+          "old_reference": 0.16
+        },
+        "KVB-802/T18无人机侦察→北斗欺骗": {
+          "new_value": 0.2204,
+          "old_reference": 0.13
+        },
+        "巡飞弹蜂群区域监控→常导覆盖打击": {
+          "new_value": 0.0561,
+          "old_reference": 0.13
+        },
+        "巡飞弹蜂群区域监控→兵种协同清剿": {
+          "new_value": 0.2335,
+          "old_reference": 0.14
+        },
+        "GPS抗干扰→长航时察打一体机": {
+          "new_value": 0.291,
+          "old_reference": 0.2
+        }
+      }
+    },
+    "aim->engage_defend": {
+      "description": "aim→engage_defend专家组关联度评估",
+      "adjustments": {
+        "KVB-802/T18无人机侦察→诱骗式GPS干扰": {
+          "new_value": 0.2332,
+          "old_reference": 0.15
+        },
+        "KVB-802/T18无人机侦察→野战末端拦截": {
+          "new_value": 0.0749,
+          "old_reference": 0.11
+        },
+        "中空长航时察打一体机→诱骗式GPS干扰": {
+          "new_value": 0.1466,
+          "old_reference": 0.16
+        },
+        "巡飞弹蜂群区域监控→舰载高能激光武器末端照射拦截": {
+          "new_value": 0.1027,
+          "old_reference": 0.06
+        },
+        "布设地面传感器→高能微波照射失能": {
+          "new_value": 0.1301,
+          "old_reference": 0.06
+        },
+        "识别多光谱伪装→高能微波照射失能": {
+          "new_value": 0.1116,
+          "old_reference": 0.13
+        },
+        "识别多光谱伪装→野战末端拦截": {
+          "new_value": 0.2247,
+          "old_reference": 0.17
+        },
+        "识别多光谱伪装→舰空导弹中段拦截": {
+          "new_value": 0.1267,
+          "old_reference": 0.07
+        },
+        "金雕系列无人机异构机群→舰载高能激光武器末端照射拦截": {
+          "new_value": 0.1753,
+          "old_reference": 0.12
+        },
+        "巡飞弹蜂群区域监控→诱骗式GPS干扰": {
+          "new_value": 0.1059,
+          "old_reference": 0.08
+        },
+        "布设地面传感器→地空导弹中段拦截": {
+          "new_value": 0.0457,
+          "old_reference": 0.05
+        },
+        "KVB-802/T18无人机侦察→阻塞式GPS干扰": {
+          "new_value": 0.1033,
+          "old_reference": 0.06
+        },
+        "金雕系列无人机异构机群→诱骗式GPS干扰": {
+          "new_value": 0.1862,
+          "old_reference": 0.11
+        },
+        "布设地面传感器→诱骗式GPS干扰": {
+          "new_value": 0.0862,
+          "old_reference": 0.09
+        }
+      }
+    },
+    "track->aim": {
+      "description": "track→aim专家组关联度评估",
+      "adjustments": {
+        "SAR穿透伪装锁定→识别多光谱伪装": {
+          "new_value": 0.7962,
+          "old_reference": 0.8
+        },
+        "天基视频卫星全域监控→激光指示引导精确打击": {
+          "new_value": 0.1957,
+          "old_reference": 0.13
+        },
+        "关键通道节点封锁→金雕系列无人机异构机群": {
+          "new_value": 0.1037,
+          "old_reference": 0.15
+        },
+        "天基视频卫星全域监控→巡飞弹蜂群区域监控": {
+          "new_value": 0.3823,
+          "old_reference": 0.32
+        },
+        "KVB-802/T18快速补盲侦察→中空长航时察打一体机": {
+          "new_value": 0.1992,
+          "old_reference": 0.18
+        },
+        "KVB-802/T18快速补盲侦察→KVB-802/T18无人机侦察": {
+          "new_value": 0.9894,
+          "old_reference": 0.92
+        },
+        "城市与丛林环境清剿→金雕系列无人机异构机群": {
+          "new_value": 0.1752,
+          "old_reference": 0.11
+        },
+        "雷达节点封锁→中空长航时察打一体机": {
+          "new_value": 0.1605,
+          "old_reference": 0.15
+        },
+        "SAR穿透伪装锁定→激光指示引导精确打击": {
+          "new_value": 0.2198,
+          "old_reference": 0.17
+        },
+        "巡飞弹蜂群区域围控→KVB-802/T18无人机侦察": {
+          "new_value": 0.5243,
+          "old_reference": 0.58
+        },
+        "多军种数据链融合→巡飞弹蜂群区域监控": {
+          "new_value": 0.2358,
+          "old_reference": 0.18
+        },
+        "雷达节点封锁→布设地面传感器": {
+          "new_value": 0.0282,
+          "old_reference": 0.07
+        },
+        "SAR穿透伪装锁定→金雕系列无人机异构机群": {
+          "new_value": 0.1006,
+          "old_reference": 0.08
+        },
+        "城市与丛林环境清剿→KVB-802/T18无人机侦察": {
+          "new_value": 0.1399,
+          "old_reference": 0.19
+        },
+        "网电一体攻击→巡飞弹蜂群区域监控": {
+          "new_value": 0.2206,
+          "old_reference": 0.13
+        },
+        "金雕系列低空巡弋瞰制→巡飞弹蜂群区域监控": {
+          "new_value": 0.4622,
+          "old_reference": 0.47
+        },
+        "巡飞弹蜂群区域围控→布设地面传感器": {
+          "new_value": 0.1181,
+          "old_reference": 0.08
+        },
+        "金雕系列低空巡弋瞰制→识别多光谱伪装": {
+          "new_value": 0.0814,
+          "old_reference": 0.07
+        },
+        "多军种数据链融合→激光指示引导精确打击": {
+          "new_value": 0.1541,
+          "old_reference": 0.11
+        },
+        "巡飞弹蜂群区域围控→GPS抗干扰": {
+          "new_value": 0.075,
+          "old_reference": 0.12
+        },
+        "巡飞弹蜂群区域围控→中空长航时察打一体机": {
+          "new_value": 0.1691,
+          "old_reference": 0.11
+        },
+        "关键通道节点封锁→中空长航时察打一体机": {
+          "new_value": 0.08,
+          "old_reference": 0.09
+        },
+        "天基视频卫星全域监控→GPS抗干扰": {
+          "new_value": 0.1655,
+          "old_reference": 0.13
+        },
+        "金雕系列低空巡弋瞰制→金雕系列无人机异构机群": {
+          "new_value": 0.9878,
+          "old_reference": 0.9
+        },
+        "广域巡逻→中空长航时察打一体机": {
+          "new_value": 0.1883,
+          "old_reference": 0.15
+        },
+        "金雕系列低空巡弋瞰制→激光指示引导精确打击": {
+          "new_value": 0.836,
+          "old_reference": 0.78
+        }
+      }
+    }
+  }
+}

@@ -84,3 +84,74 @@ def is_strictly_dominated(
             if np.all(payoff_matrix[:, j] > target_col):
                 return True
     return False
+
+
+def iesds(
+    A: np.ndarray,
+    B: np.ndarray,
+) -> tuple[np.ndarray, np.ndarray, list[int], list[int]]:
+    """迭代删除严格占优策略 (IESDS).
+
+    交替检查行玩家和列玩家的严格占优策略并删除,
+    直到没有更多策略可删除为止.
+
+    Args:
+        A: 行玩家收益矩阵 (m × n)
+        B: 列玩家收益矩阵 (m × n)
+
+    Returns:
+        (A_reduced, B_reduced, surviving_rows, surviving_cols)
+        surviving_rows/cols 是原始矩阵中保留的索引列表.
+    """
+    rows = list(range(A.shape[0]))
+    cols = list(range(A.shape[1]))
+
+    changed = True
+    while changed:
+        changed = False
+
+        # 删除行玩家的严格占优行
+        new_rows = []
+        for i in rows:
+            dominated = False
+            for j in rows:
+                if i == j:
+                    continue
+                # 行 j 是否严格优于行 i (在当前保留列上)
+                col_idx = cols
+                if np.all(A[j, col_idx] > A[i, col_idx]):
+                    dominated = True
+                    break
+            if not dominated:
+                new_rows.append(i)
+        if len(new_rows) < len(rows):
+            changed = True
+            rows = new_rows
+
+        if not rows:
+            break
+
+        # 删除列玩家的严格占优列
+        new_cols = []
+        for ci in cols:
+            dominated = False
+            for cj in cols:
+                if ci == cj:
+                    continue
+                # 列 cj 是否严格优于列 ci (在当前保留行上)
+                row_idx = rows
+                if np.all(B[row_idx, :][:, cj] > B[row_idx, :][:, ci]):
+                    dominated = True
+                    break
+            if not dominated:
+                new_cols.append(ci)
+        if len(new_cols) < len(cols):
+            changed = True
+            cols = new_cols
+
+        if not cols:
+            break
+
+    A_reduced = A[np.ix_(rows, cols)]
+    B_reduced = B[np.ix_(rows, cols)]
+    return A_reduced, B_reduced, rows, cols

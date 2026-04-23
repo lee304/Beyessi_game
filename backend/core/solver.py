@@ -47,7 +47,7 @@ class Solver(Protocol):
 # 多策略排序 + 收益归一化 工具函数
 # ============================================================
 
-MIN_STRATEGIES = 3
+MIN_STRATEGIES = 10
 
 
 def normalize_payoffs(

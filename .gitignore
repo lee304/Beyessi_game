@@ -43,3 +43,4 @@ out/
 # Temporary / generated
 *.log
 tmp/
+*.db

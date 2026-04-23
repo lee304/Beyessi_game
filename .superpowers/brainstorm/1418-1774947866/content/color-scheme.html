@@ -1,0 +1,194 @@
+<h2>方案 A：配色体系设计</h2>
+<p class="subtitle">降低主色饱和度 + 提升背景亮度 → 减少视觉疲劳</p>
+
+<div class="split">
+  <div class="mockup">
+    <div class="mockup-header">当前配色（问题）</div>
+    <div class="mockup-body" style="padding:20px;">
+      <div style="display:flex; flex-direction:column; gap:12px;">
+        <div style="display:flex; gap:8px; align-items:center;">
+          <div style="width:48px; height:48px; background:#0a1628; border:1px solid #555; border-radius:6px;"></div>
+          <div>
+            <div style="font-size:13px; color:#ccc;">#0a1628</div>
+            <div style="font-size:11px; color:#888;">基础背景 — 过深，接近纯黑</div>
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <div style="width:48px; height:48px; background:#0d1f35; border:1px solid #555; border-radius:6px;"></div>
+          <div>
+            <div style="font-size:13px; color:#ccc;">#0d1f35</div>
+            <div style="font-size:11px; color:#888;">面板背景</div>
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <div style="width:48px; height:48px; background:#00d4ff; border-radius:6px;"></div>
+          <div>
+            <div style="font-size:13px; color:#ccc;">#00d4ff</div>
+            <div style="font-size:11px; color:#ff5252;">主色 — 饱和度过高，长时间刺眼</div>
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <div style="width:48px; height:48px; background:#1a3a5c; border-radius:6px;"></div>
+          <div>
+            <div style="font-size:13px; color:#ccc;">#1a3a5c</div>
+            <div style="font-size:11px; color:#888;">边框色</div>
+          </div>
+        </div>
+        <div style="margin-top:8px; padding:12px; background:#0a1628; border-radius:6px; border:1px solid #1a3a5c;">
+          <div style="font-size:13px; color:#00d4ff; font-weight:600; margin-bottom:4px;">模拟效果</div>
+          <div style="font-size:12px; color:#e0e6ed;">正文文字 #e0e6ed</div>
+          <div style="font-size:12px; color:#7a8ba0;">次要文字 #7a8ba0</div>
+          <div style="font-size:11px; color:#ff5252; margin-top:4px;">⚠ 纯黑底+高饱和青 = 视觉疲劳</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="mockup">
+    <div class="mockup-header">优化后配色</div>
+    <div class="mockup-body" style="padding:20px;">
+      <div style="display:flex; flex-direction:column; gap:12px;">
+        <div style="display:flex; gap:8px; align-items:center;">
+          <div style="width:48px; height:48px; background:#1a1f2e; border:1px solid #555; border-radius:6px;"></div>
+          <div>
+            <div style="font-size:13px; color:#ccc;">#1a1f2e</div>
+            <div style="font-size:11px; color:#22c55e;">基础背景 — 深灰蓝，减少纯黑压迫感</div>
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <div style="width:48px; height:48px; background:#151a28; border:1px solid #555; border-radius:6px;"></div>
+          <div>
+            <div style="font-size:13px; color:#ccc;">#151a28</div>
+            <div style="font-size:11px; color:#22c55e;">侧边栏/面板 — 与基础背景形成微妙层次</div>
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <div style="width:48px; height:48px; background:#5EB5CC; border-radius:6px;"></div>
+          <div>
+            <div style="font-size:13px; color:#ccc;">#5EB5CC</div>
+            <div style="font-size:11px; color:#22c55e;">主色 — 降饱和，柔和不刺眼</div>
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <div style="width:48px; height:48px; background:#2a3345; border-radius:6px;"></div>
+          <div>
+            <div style="font-size:13px; color:#ccc;">#2a3345</div>
+            <div style="font-size:11px; color:#22c55e;">边框色 — 可见但不抢眼</div>
+          </div>
+        </div>
+        <div style="margin-top:8px; padding:12px; background:#1a1f2e; border-radius:6px; border:1px solid #2a3345;">
+          <div style="font-size:13px; color:#5EB5CC; font-weight:600; margin-bottom:4px;">模拟效果</div>
+          <div style="font-size:12px; color:#d0d7e2;">正文文字 #d0d7e2</div>
+          <div style="font-size:12px; color:#8a95a8;">次要文字 #8a95a8</div>
+          <div style="font-size:11px; color:#22c55e; margin-top:4px;">✓ 柔和对比度，适合长时间使用</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section" style="margin-top:24px;">
+  <h3>完整色彩变量对照</h3>
+  <table style="width:100%; border-collapse:collapse; font-size:13px;">
+    <thead>
+      <tr style="border-bottom:2px solid #444;">
+        <th style="text-align:left; padding:8px; color:#aaa;">变量</th>
+        <th style="text-align:left; padding:8px; color:#aaa;">当前</th>
+        <th style="text-align:left; padding:8px; color:#aaa;">优化后</th>
+        <th style="text-align:left; padding:8px; color:#aaa;">原因</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr style="border-bottom:1px solid #333;">
+        <td style="padding:8px;">--bg-base</td>
+        <td style="padding:8px;"><span style="display:inline-block;width:12px;height:12px;background:#0a1628;border-radius:2px;vertical-align:middle;margin-right:4px;border:1px solid #555;"></span>#0a1628</td>
+        <td style="padding:8px;"><span style="display:inline-block;width:12px;height:12px;background:#1a1f2e;border-radius:2px;vertical-align:middle;margin-right:4px;border:1px solid #555;"></span>#1a1f2e</td>
+        <td style="padding:8px; color:#8a95a8;">减少纯黑压迫</td>
+      </tr>
+      <tr style="border-bottom:1px solid #333;">
+        <td style="padding:8px;">--bg-elevated</td>
+        <td style="padding:8px;"><span style="display:inline-block;width:12px;height:12px;background:#0d1f35;border-radius:2px;vertical-align:middle;margin-right:4px;border:1px solid #555;"></span>#0d1f35</td>
+        <td style="padding:8px;"><span style="display:inline-block;width:12px;height:12px;background:#151a28;border-radius:2px;vertical-align:middle;margin-right:4px;border:1px solid #555;"></span>#151a28</td>
+        <td style="padding:8px; color:#8a95a8;">与基础层次分离</td>
+      </tr>
+      <tr style="border-bottom:1px solid #333;">
+        <td style="padding:8px;">--bg-surface</td>
+        <td style="padding:8px;"><span style="display:inline-block;width:12px;height:12px;background:#112240;border-radius:2px;vertical-align:middle;margin-right:4px;border:1px solid #555;"></span>#112240</td>
+        <td style="padding:8px;"><span style="display:inline-block;width:12px;height:12px;background:#1e2536;border-radius:2px;vertical-align:middle;margin-right:4px;border:1px solid #555;"></span>#1e2536</td>
+        <td style="padding:8px; color:#8a95a8;">卡片/浮层底色</td>
+      </tr>
+      <tr style="border-bottom:1px solid #333;">
+        <td style="padding:8px;">colorPrimary</td>
+        <td style="padding:8px;"><span style="display:inline-block;width:12px;height:12px;background:#00d4ff;border-radius:2px;vertical-align:middle;margin-right:4px;"></span>#00d4ff</td>
+        <td style="padding:8px;"><span style="display:inline-block;width:12px;height:12px;background:#5EB5CC;border-radius:2px;vertical-align:middle;margin-right:4px;"></span>#5EB5CC</td>
+        <td style="padding:8px; color:#8a95a8;">降饱和度 40%</td>
+      </tr>
+      <tr style="border-bottom:1px solid #333;">
+        <td style="padding:8px;">--text-primary</td>
+        <td style="padding:8px;"><span style="display:inline-block;width:12px;height:12px;background:#e0e6ed;border-radius:2px;vertical-align:middle;margin-right:4px;border:1px solid #555;"></span>#e0e6ed</td>
+        <td style="padding:8px;"><span style="display:inline-block;width:12px;height:12px;background:#d0d7e2;border-radius:2px;vertical-align:middle;margin-right:4px;border:1px solid #555;"></span>#d0d7e2</td>
+        <td style="padding:8px; color:#8a95a8;">微降亮度减少眩光</td>
+      </tr>
+      <tr style="border-bottom:1px solid #333;">
+        <td style="padding:8px;">--text-secondary</td>
+        <td style="padding:8px;"><span style="display:inline-block;width:12px;height:12px;background:#7a8ba0;border-radius:2px;vertical-align:middle;margin-right:4px;border:1px solid #555;"></span>#7a8ba0</td>
+        <td style="padding:8px;"><span style="display:inline-block;width:12px;height:12px;background:#8a95a8;border-radius:2px;vertical-align:middle;margin-right:4px;border:1px solid #555;"></span>#8a95a8</td>
+        <td style="padding:8px; color:#8a95a8;">提高可读性</td>
+      </tr>
+      <tr style="border-bottom:1px solid #333;">
+        <td style="padding:8px;">--border-primary</td>
+        <td style="padding:8px;"><span style="display:inline-block;width:12px;height:12px;background:#1a3a5c;border-radius:2px;vertical-align:middle;margin-right:4px;border:1px solid #555;"></span>#1a3a5c</td>
+        <td style="padding:8px;"><span style="display:inline-block;width:12px;height:12px;background:#2a3345;border-radius:2px;vertical-align:middle;margin-right:4px;border:1px solid #555;"></span>#2a3345</td>
+        <td style="padding:8px; color:#8a95a8;">更中性的边框</td>
+      </tr>
+      <tr style="border-bottom:1px solid #333;">
+        <td style="padding:8px;">--color-success</td>
+        <td style="padding:8px;"><span style="display:inline-block;width:12px;height:12px;background:#00e676;border-radius:2px;vertical-align:middle;margin-right:4px;"></span>#00e676</td>
+        <td style="padding:8px;"><span style="display:inline-block;width:12px;height:12px;background:#4ade80;border-radius:2px;vertical-align:middle;margin-right:4px;"></span>#4ade80</td>
+        <td style="padding:8px; color:#8a95a8;">降饱和</td>
+      </tr>
+      <tr style="border-bottom:1px solid #333;">
+        <td style="padding:8px;">--color-warning</td>
+        <td style="padding:8px;"><span style="display:inline-block;width:12px;height:12px;background:#ffab40;border-radius:2px;vertical-align:middle;margin-right:4px;"></span>#ffab40</td>
+        <td style="padding:8px;"><span style="display:inline-block;width:12px;height:12px;background:#fbbf24;border-radius:2px;vertical-align:middle;margin-right:4px;"></span>#fbbf24</td>
+        <td style="padding:8px; color:#8a95a8;">保持可辨识</td>
+      </tr>
+      <tr>
+        <td style="padding:8px;">--color-danger</td>
+        <td style="padding:8px;"><span style="display:inline-block;width:12px;height:12px;background:#ff5252;border-radius:2px;vertical-align:middle;margin-right:4px;"></span>#ff5252</td>
+        <td style="padding:8px;"><span style="display:inline-block;width:12px;height:12px;background:#f87171;border-radius:2px;vertical-align:middle;margin-right:4px;"></span>#f87171</td>
+        <td style="padding:8px; color:#8a95a8;">降饱和</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="section" style="margin-top:24px;">
+  <h3>Kill Chain 相位色（保留辨识度，微调饱和度）</h3>
+  <div style="display:flex; gap:6px; flex-wrap:wrap;">
+    <div style="padding:6px 12px; border-radius:4px; font-size:12px; background:rgba(96,165,250,0.15); color:#60a5fa; border:1px solid rgba(96,165,250,0.3);">发现 #60a5fa</div>
+    <div style="padding:6px 12px; border-radius:4px; font-size:12px; background:rgba(74,222,128,0.15); color:#4ade80; border:1px solid rgba(74,222,128,0.3);">定位 #4ade80</div>
+    <div style="padding:6px 12px; border-radius:4px; font-size:12px; background:rgba(251,191,36,0.15); color:#fbbf24; border:1px solid rgba(251,191,36,0.3);">跟踪 #fbbf24</div>
+    <div style="padding:6px 12px; border-radius:4px; font-size:12px; background:rgba(244,114,182,0.15); color:#f472b6; border:1px solid rgba(244,114,182,0.3);">瞄准 #f472b6</div>
+    <div style="padding:6px 12px; border-radius:4px; font-size:12px; background:rgba(248,113,113,0.15); color:#f87171; border:1px solid rgba(248,113,113,0.3);">打击 #f87171</div>
+    <div style="padding:6px 12px; border-radius:4px; font-size:12px; background:rgba(251,146,60,0.15); color:#fb923c; border:1px solid rgba(251,146,60,0.3);">防御 #fb923c</div>
+    <div style="padding:6px 12px; border-radius:4px; font-size:12px; background:rgba(167,139,250,0.15); color:#a78bfa; border:1px solid rgba(167,139,250,0.3);">评估 #a78bfa</div>
+  </div>
+</div>
+
+<div class="options" style="margin-top:24px;">
+  <div class="option" data-choice="approve-color" onclick="toggleSelect(this)">
+    <div class="letter">✓</div>
+    <div class="content">
+      <h3>认可配色方案</h3>
+      <p>背景、主色、状态色、相位色调整合理</p>
+    </div>
+  </div>
+  <div class="option" data-choice="adjust-color" onclick="toggleSelect(this)">
+    <div class="letter">✎</div>
+    <div class="content">
+      <h3>需要调整</h3>
+      <p>请在终端中说明需要调整的地方</p>
+    </div>
+  </div>
+</div>

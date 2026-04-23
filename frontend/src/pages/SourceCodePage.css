@@ -1,0 +1,578 @@
+/* ===== IDE-Style Source Code Viewer ===== */
+
+.source-code-page {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 120px);
+  background: #1a1f2e;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.25);
+}
+
+/* ---------- Top Tab Bar ---------- */
+.ide-tab-bar {
+  display: flex;
+  align-items: center;
+  height: 38px;
+  background: #151a28;
+  border-bottom: 1px solid #2a3345;
+  padding: 0 12px;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.ide-tab {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 14px;
+  font-size: 13px;
+  color: #8a95a8;
+  background: transparent;
+  border: none;
+  border-radius: 6px 6px 0 0;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+  position: relative;
+}
+
+.ide-tab:hover {
+  color: #d0d7e2;
+  background: #1a1f2e;
+}
+
+.ide-tab.active {
+  color: #d0d7e2;
+  background: #1a1f2e;
+}
+
+.ide-tab.active::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: #5EB5CC;
+  border-radius: 2px 2px 0 0;
+}
+
+.ide-tab .modified-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #e8956a;
+  flex-shrink: 0;
+}
+
+.ide-tab-bar-actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ide-action-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: #8a95a8;
+  cursor: pointer;
+  font-size: 16px;
+  transition: all 0.15s ease;
+}
+
+.ide-action-btn:hover {
+  background: #2a3345;
+  color: #d0d7e2;
+}
+
+.ide-action-btn.save-btn {
+  width: auto;
+  padding: 0 12px;
+  gap: 6px;
+  font-size: 13px;
+  color: #4ade80;
+  background: rgba(74, 222, 128, 0.1);
+}
+
+.ide-action-btn.save-btn:hover {
+  background: rgba(74, 222, 128, 0.2);
+}
+
+.ide-action-btn.save-btn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+/* ---------- Main Body ---------- */
+.ide-body {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
+/* ---------- Sidebar ---------- */
+.ide-sidebar {
+  width: 260px;
+  background: #151a28;
+  border-right: 1px solid #2a3345;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  transition: width 0.2s ease;
+}
+
+.ide-sidebar.collapsed {
+  width: 0;
+  overflow: hidden;
+  border-right: none;
+}
+
+.ide-sidebar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 36px;
+  padding: 0 12px;
+  border-bottom: 1px solid #2a3345;
+  flex-shrink: 0;
+}
+
+.ide-sidebar-title {
+  font-size: 11px;
+  font-weight: 600;
+  color: #8a95a8;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.ide-sidebar-tree {
+  flex: 1;
+  overflow-y: auto;
+  padding: 4px 0;
+}
+
+.ide-sidebar-tree::-webkit-scrollbar {
+  width: 6px;
+}
+
+.ide-sidebar-tree::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.ide-sidebar-tree::-webkit-scrollbar-thumb {
+  background: #2a3345;
+  border-radius: 3px;
+}
+
+.ide-sidebar-tree::-webkit-scrollbar-thumb:hover {
+  background: #222b3a;
+}
+
+/* Tree item styles */
+.tree-item {
+  display: flex;
+  align-items: center;
+  height: 26px;
+  padding: 0 8px;
+  cursor: pointer;
+  transition: background 0.1s ease;
+  user-select: none;
+}
+
+.tree-item:hover {
+  background: rgba(94, 181, 204, 0.08);
+}
+
+.tree-item.selected {
+  background: rgba(94, 181, 204, 0.15);
+}
+
+.tree-item.selected .tree-item-name {
+  color: #d0d7e2;
+}
+
+.tree-chevron {
+  width: 16px;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #5a6577;
+  font-size: 14px;
+  flex-shrink: 0;
+  transition: transform 0.15s ease;
+}
+
+.tree-chevron.expanded {
+  transform: rotate(90deg);
+}
+
+.tree-chevron.spacer {
+  visibility: hidden;
+}
+
+.tree-icon {
+  width: 16px;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 6px;
+  font-size: 15px;
+  flex-shrink: 0;
+}
+
+.tree-icon.folder {
+  color: #5EB5CC;
+}
+
+.tree-icon.folder.open {
+  color: #7cc8d9;
+}
+
+.tree-icon.file-py {
+  color: #4ade80;
+}
+
+.tree-icon.file-init {
+  color: #5a6577;
+}
+
+.tree-item-name {
+  font-size: 13px;
+  color: #b0b8c8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+}
+
+.tree-item-name.directory {
+  font-weight: 500;
+  color: #d0d7e2;
+}
+
+.tree-item-badge {
+  margin-left: auto;
+  font-size: 11px;
+  color: #5a6577;
+  padding: 0 6px;
+  height: 16px;
+  line-height: 16px;
+  border-radius: 8px;
+  background: rgba(90, 101, 119, 0.2);
+  flex-shrink: 0;
+}
+
+.tree-children {
+  overflow: hidden;
+}
+
+/* ---------- Editor Area ---------- */
+.ide-editor {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #1a1f2e;
+}
+
+/* Breadcrumb */
+.ide-breadcrumb {
+  display: flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 16px;
+  background: #151a28;
+  border-bottom: 1px solid #2a3345;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.ide-breadcrumb-item {
+  font-size: 12px;
+  color: #8a95a8;
+}
+
+.ide-breadcrumb-item.current {
+  color: #d0d7e2;
+}
+
+.ide-breadcrumb-sep {
+  font-size: 12px;
+  color: #222b3a;
+}
+
+/* Code container */
+.ide-code-container {
+  flex: 1;
+  display: flex;
+  overflow: auto;
+  position: relative;
+}
+
+.ide-code-container::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+.ide-code-container::-webkit-scrollbar-track {
+  background: #1a1f2e;
+}
+
+.ide-code-container::-webkit-scrollbar-thumb {
+  background: #2a3345;
+  border-radius: 5px;
+  border: 2px solid #1a1f2e;
+}
+
+.ide-code-container::-webkit-scrollbar-thumb:hover {
+  background: #222b3a;
+}
+
+.ide-code-container::-webkit-scrollbar-corner {
+  background: #1a1f2e;
+}
+
+/* Line numbers gutter */
+.ide-gutter {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  background: #1a1f2e;
+  padding: 12px 0;
+  text-align: right;
+  user-select: none;
+  flex-shrink: 0;
+  min-width: 56px;
+  border-right: 1px solid #2a3345;
+}
+
+.ide-line-number {
+  display: block;
+  height: 22px;
+  line-height: 22px;
+  padding: 0 12px 0 8px;
+  font-family: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', Consolas, monospace;
+  font-size: 12px;
+  color: #222b3a;
+  transition: color 0.1s ease;
+}
+
+.ide-line-number.highlight {
+  color: #d0d7e2;
+  background: rgba(94, 181, 204, 0.06);
+}
+
+/* Code content */
+.ide-code-content {
+  flex: 1;
+  padding: 12px 16px;
+  margin: 0;
+  font-family: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', Consolas, monospace;
+  font-size: 14px;
+  line-height: 22px;
+  color: #d0d7e2;
+  background: transparent;
+  border: none;
+  outline: none;
+  resize: none;
+  white-space: pre;
+  overflow: visible;
+  tab-size: 4;
+  min-width: 100%;
+}
+
+/* Read-only code display (pre) */
+pre.ide-code-content {
+  cursor: text;
+}
+
+/* Editable textarea */
+textarea.ide-code-content {
+  min-height: 100%;
+}
+
+/* ---------- Welcome / Empty State ---------- */
+.ide-welcome {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  color: #5a6577;
+}
+
+.ide-welcome-icon {
+  font-size: 48px;
+  color: #2a3345;
+}
+
+.ide-welcome-title {
+  font-size: 18px;
+  color: #8a95a8;
+  font-weight: 500;
+}
+
+.ide-welcome-hint {
+  font-size: 13px;
+  color: #222b3a;
+}
+
+.ide-welcome-shortcuts {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.ide-shortcut-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  color: #5a6577;
+}
+
+.ide-shortcut-key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 22px;
+  padding: 0 6px;
+  background: #2a3345;
+  border-radius: 4px;
+  font-size: 11px;
+  color: #b0b8c8;
+  font-family: 'JetBrains Mono', Consolas, monospace;
+}
+
+/* ---------- Status Bar ---------- */
+.ide-statusbar {
+  display: flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 12px;
+  background: #151a28;
+  border-top: 1px solid #2a3345;
+  gap: 16px;
+  flex-shrink: 0;
+}
+
+.ide-statusbar-item {
+  font-size: 11px;
+  color: #5a6577;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.ide-statusbar-item.accent {
+  color: #5EB5CC;
+}
+
+.ide-statusbar-right {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+/* ---------- Loading overlay ---------- */
+.ide-loading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(26, 31, 46, 0.8);
+  z-index: 10;
+}
+
+.ide-spinner {
+  width: 32px;
+  height: 32px;
+  border: 3px solid #2a3345;
+  border-top-color: #5EB5CC;
+  border-radius: 50%;
+  animation: ide-spin 0.8s linear infinite;
+}
+
+@keyframes ide-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ---------- Category label mapping ---------- */
+.category-label {
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 3px;
+  margin-left: 6px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.category-label.static { background: rgba(94, 181, 204, 0.15); color: #5EB5CC; }
+.category-label.dynamic { background: rgba(250, 179, 135, 0.15); color: #e8956a; }
+.category-label.coop { background: rgba(74, 222, 128, 0.15); color: #4ade80; }
+.category-label.noncoop { background: rgba(243, 139, 168, 0.15); color: #f472b6; }
+
+/* ---------- Search box in sidebar ---------- */
+.ide-sidebar-search {
+  padding: 6px 8px;
+  border-bottom: 1px solid #2a3345;
+  flex-shrink: 0;
+}
+
+.ide-sidebar-search input {
+  width: 100%;
+  height: 26px;
+  padding: 0 8px;
+  background: #1a1f2e;
+  border: 1px solid #2a3345;
+  border-radius: 4px;
+  color: #d0d7e2;
+  font-size: 12px;
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+
+.ide-sidebar-search input::placeholder {
+  color: #222b3a;
+}
+
+.ide-sidebar-search input:focus {
+  border-color: #5EB5CC;
+}
+
+/* ---------- Minimap hint ---------- */
+.ide-minimap-hint {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  width: 4px;
+  height: 100%;
+  max-height: calc(100% - 24px);
+  pointer-events: none;
+}
+
+.ide-minimap-bar {
+  width: 4px;
+  border-radius: 2px;
+  background: rgba(94, 181, 204, 0.2);
+  position: absolute;
+  transition: top 0.1s ease, height 0.1s ease;
+}
